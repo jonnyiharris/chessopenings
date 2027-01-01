@@ -80,7 +80,11 @@ interface WalkthroughView {
   results: WalkthroughResult[];
   lastMove: LastMoveNote | null;
   lineComplete: boolean;
+  /** Which commentary card drives the board's square highlights. */
+  commentFocus: CommentFocus;
 }
+
+type CommentFocus = 'yours' | 'opponent';
 
 type View =
   | { name: 'home' }
@@ -187,7 +191,7 @@ function startWalkthrough(openingId: string, lineIds: string[]): void {
     state: createWalkthrough(firstLine, firstLine.learnerColor),
     results: [],
     lastMove: null,
-    lineComplete: false,
+    lineComplete: false, commentFocus: 'yours',
   };
   render();
 }
@@ -287,7 +291,7 @@ function handleBackWalkthrough(): void {
     ...view,
     state: previous,
     lastMove: null,
-    lineComplete: false,
+    lineComplete: false, commentFocus: view.commentFocus,
     results: wasComplete
       ? view.results.filter((result) => result.lineId !== previous.line.id)
       : view.results,
@@ -376,7 +380,7 @@ function handleNextLine(): void {
     lineIndex: nextIndex,
     state: createWalkthrough(nextLine, view.learnerColor),
     lastMove: null,
-    lineComplete: false,
+    lineComplete: false, commentFocus: view.commentFocus,
   };
   render();
 }
@@ -389,7 +393,7 @@ function handleSide(side: Color): void {
     learnerColor: side,
     state: createWalkthrough(line, side),
     lastMove: null,
-    lineComplete: false,
+    lineComplete: false, commentFocus: view.commentFocus,
   };
   render();
 }
@@ -810,17 +814,17 @@ function renderWalkthroughFeedback(view: WalkthroughView, move: NonNullable<Retu
   </div>`;
 }
 
-function renderLastMoveNote(note: LastMoveNote): string {
+function renderLastMoveNote(note: LastMoveNote, focus: CommentFocus): string {
   const replyCard =
     note.replySan && note.replyExplanation
-      ? `<div class="last-move-card last-move-card--opponent">
-          <p class="last-move-label">Opponent's reply <span class="last-move-san">${escapeHtml(note.replySan)}</span></p>
+      ? `<div class="last-move-card last-move-card--opponent${focus === 'opponent' ? ' is-active' : ''}" data-action="focus-comment" data-focus="opponent" role="button" tabindex="0" aria-pressed="${focus === 'opponent'}">
+          <p class="last-move-label">Opponent's reply <span class="last-move-san">${escapeHtml(note.replySan)}</span><span class="focus-hint">${focus === 'opponent' ? 'Highlighting' : 'Show on board'}</span></p>
           <p class="last-move-text">${renderCommentText(note.replyExplanation, note.replyFen ?? note.yourFen)}</p>
         </div>`
       : '';
   return `<div class="last-move-note">
-    <div class="last-move-card last-move-card--yours">
-      <p class="last-move-label">Your move <span class="last-move-san">${escapeHtml(note.san)}</span></p>
+    <div class="last-move-card last-move-card--yours${focus === 'yours' ? ' is-active' : ''}" data-action="focus-comment" data-focus="yours" role="button" tabindex="0" aria-pressed="${focus === 'yours'}">
+      <p class="last-move-label">Your move <span class="last-move-san">${escapeHtml(note.san)}</span><span class="focus-hint">${focus === 'yours' ? 'Highlighting' : 'Show on board'}</span></p>
       <p class="last-move-text">${renderCommentText(note.explanation, note.yourFen)}</p>
     </div>
     ${replyCard}
@@ -911,7 +915,7 @@ function renderWalkthrough(view: WalkthroughView): string {
               <p><strong>${learnerSide}</strong> to play. Find the next move in this line.</p>
               <button type="button" class="btn btn-ghost" data-action="reveal-walkthrough">Reveal move</button>
             </div>
-            ${view.lastMove ? renderLastMoveNote(view.lastMove) : ''}`
+            ${view.lastMove ? renderLastMoveNote(view.lastMove, view.commentFocus) : ''}`
       }
       ${renderMoveHistory(view.state)}
       <div class="panel-foot">
@@ -944,14 +948,13 @@ function mountActiveBoard(): void {
   if (view.name === 'walkthrough' && view.state.phase !== 'complete') {
     const move = currentWalkthroughMove(view.state);
     const inFeedback = view.state.phase === 'feedback';
-    const commentSquares = inFeedback && move
-      ? extractSquareRefs(move.explanation)
-      : view.lastMove
-        ? [
-            ...extractSquareRefs(view.lastMove.explanation),
-            ...(view.lastMove.replyExplanation ? extractSquareRefs(view.lastMove.replyExplanation) : []),
-          ]
-        : [];
+    // Highlights follow the commentary the learner has selected: either the
+    // justification for their own move, or the explanation of the reply.
+    const focusedText =
+      view.lastMove && view.commentFocus === 'opponent'
+        ? (view.lastMove.replyExplanation ?? '')
+        : (view.lastMove?.explanation ?? '');
+    const commentSquares = inFeedback && move ? extractSquareRefs(move.explanation) : extractSquareRefs(focusedText);
     mountBoard(host, {
       fen: walkthroughBoardFen(view.state),
       orientation: view.learnerColor,
@@ -1060,6 +1063,14 @@ app.addEventListener('click', (event) => {
       }
       break;
     }
+    case 'focus-comment': {
+      const focus = target.dataset.focus;
+      if (view.name !== 'walkthrough' || (focus !== 'yours' && focus !== 'opponent')) break;
+      if (view.commentFocus === focus) break;
+      view = { ...view, commentFocus: focus };
+      render();
+      break;
+    }
     case 'reset-progress':
       handleResetProgress();
       break;
@@ -1072,6 +1083,15 @@ app.addEventListener('click', (event) => {
 
 app.addEventListener('input', (event) => {
   if ((event.target as HTMLElement).id === 'line-search') applyLineFilters();
+});
+
+// Comment cards are divs with role="button": make Enter/Space select them too.
+app.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const card = (event.target as HTMLElement).closest<HTMLElement>('[data-action="focus-comment"]');
+  if (!card) return;
+  event.preventDefault();
+  card.click();
 });
 
 render();
