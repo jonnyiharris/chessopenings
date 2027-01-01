@@ -6,7 +6,7 @@
       "ply": 1,
       "uci": "a2a3",
       "san": "a3",
-      "explanation": "a3 gives up about 0.4 pawns compared with e4: the position is +0.31 before the move and −0.11 after it. This is an inaccuracy — playable, but it concedes ground. The best reply is e5.",
+      "explanation": "a3 gives up about 0.4 pawns compared with e4: the position is +0.31 before the move and \u22120.11 after it. This is an inaccuracy \u2014 playable, but it concedes ground. The best reply is e5.",
       "source": "engine",
       "lossPawns": 0.42,
       "seen": 1

@@ -796,8 +796,22 @@ function mistakeHasNote(record: MistakeRecord): boolean {
   return false;
 }
 
+/** Injected by vite.config.ts from VITE_UPLOAD_TOKEN at build time. */
+declare const __UPLOAD_TOKEN__: string;
+
+/**
+ * The shared upload token, or '' when this build was made without one. With no
+ * token the Send button is disabled rather than failing at the server.
+ */
+const UPLOAD_TOKEN = typeof __UPLOAD_TOKEN__ === 'string' ? __UPLOAD_TOKEN__ : '';
+
 /** Send the log to the server. Only ever called from the learner's own tap. */
 async function sendMistakes(): Promise<void> {
+  if (!UPLOAD_TOKEN) {
+    notice = 'This build has no upload token, so sending is disabled. Use Download instead.';
+    render();
+    return;
+  }
   const payload = exportMistakes(mistakeLog);
   if (payload.mistakes.length === 0) {
     notice = 'There are no recorded mistakes to send yet.';
@@ -813,9 +827,16 @@ async function sendMistakes(): Promise<void> {
   try {
     const response = await fetch('api/mistakes', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        // The token proves this came from the trainer's own build.
+        'X-Upload-Token': UPLOAD_TOKEN,
+      },
       body: JSON.stringify(payload),
     });
+    if (response.status === 401) {
+      throw new Error('the server rejected the upload token');
+    }
     if (!response.ok) {
       throw new Error(`Server replied ${response.status}`);
     }
@@ -961,7 +982,7 @@ function renderMistakes(): string {
             app's notes for these exact positions — the next time you play one, you will see why it falls short.
           </p>
           <div class="button-row">
-            <button type="button" class="btn btn-primary" data-action="send-mistakes" ${sendingMistakes ? 'disabled' : ''}>
+            <button type="button" class="btn btn-primary" data-action="send-mistakes" ${sendingMistakes || !UPLOAD_TOKEN ? 'disabled' : ''}>
               ${sendingMistakes ? 'Sending…' : 'Send log'}
             </button>
             <button type="button" class="btn btn-secondary" data-action="export-mistakes">Download instead</button>

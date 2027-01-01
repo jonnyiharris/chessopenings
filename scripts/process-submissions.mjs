@@ -26,9 +26,30 @@ const STATUS = path.join(STORE, 'last-run.json');
 const EXPLANATIONS = path.join(ROOT, 'data', 'mistake-explanations.json');
 const LOCK_TTL_MS = 10 * 60 * 1000;
 
+/**
+ * Read `.env.local` so the rebuild sees the same upload token as a manual build.
+ * vite loads this file itself, but the worker may run from a context where the
+ * variable is not exported, which would silently ship a bundle with no token.
+ */
+async function loadEnvLocal() {
+  try {
+    const text = await fs.readFile(path.join(ROOT, '.env.local'), 'utf8');
+    for (const line of text.split('\n')) {
+      const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
+      if (!match) continue;
+      const [, key, raw] = match;
+      if (process.env[key] === undefined) {
+        process.env[key] = raw.replace(/^["']|["']$/g, '');
+      }
+    }
+  } catch {
+    // No .env.local: the build simply has no upload token.
+  }
+}
+
 function run(command, args, label) {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
     let output = '';
     const collect = (chunk) => {
       output += chunk.toString();
@@ -80,6 +101,7 @@ async function acquireLock() {
 }
 
 async function main() {
+  await loadEnvLocal();
   if (!(await acquireLock())) {
     console.log('Another run is already processing submissions; nothing to do.');
     return;

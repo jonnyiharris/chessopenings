@@ -15,6 +15,7 @@ instead of overwriting. A submission must look like the app's own export.
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import re
@@ -29,6 +30,10 @@ PROJECT = Path(os.environ.get("PROJECT_ROOT", "/home/jonathan/projects/chessopen
 ROOT = Path(os.environ.get("SITE_ROOT", str(PROJECT / "dist"))).resolve()
 STORE = Path(os.environ.get("MISTAKE_STORE", str(PROJECT / "data" / "mistakes"))).resolve()
 WORKER = PROJECT / "scripts" / "process-submissions.mjs"
+
+# Shared secret for the upload endpoint. Generated at install time and kept out
+# of the repo; the browser bundle carries the same value at build time.
+UPLOAD_TOKEN = os.environ.get("UPLOAD_TOKEN", "")
 
 # systemd's PATH does not include ~/.local/bin, where this box's node lives.
 NODE_BIN = (
@@ -69,6 +74,12 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if length > MAX_BYTES:
             self.send_error(413, f"Payload larger than {MAX_BYTES} bytes")
+            return
+
+        if not authorised(self.headers):
+            # Deliberately vague: do not reveal whether a token exists at all.
+            self.send_json(401, {"ok": False, "error": "unauthorised"})
+            self.log_message("rejected upload: bad or missing token")
             return
 
         raw = self.rfile.read(length)
@@ -119,6 +130,25 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:  # noqa: A002 (stdlib signature)
         # Keep the journal readable: skip the per-request access log for assets.
         super().log_message(format, *args)
+
+
+def authorised(headers) -> bool:
+    """
+    Check the shared token on an upload.
+
+    Fails closed: with no token configured on the server, uploads are refused
+    rather than silently open. The token may be sent as `X-Upload-Token` or as
+    `Authorization: Bearer …`. Comparison is constant-time to avoid leaking it
+    a character at a time.
+    """
+    if not UPLOAD_TOKEN:
+        return False
+    supplied = headers.get("X-Upload-Token") or ""
+    if not supplied:
+        auth = headers.get("Authorization") or ""
+        if auth.lower().startswith("bearer "):
+            supplied = auth[7:].strip()
+    return hmac.compare_digest(supplied, UPLOAD_TOKEN)
 
 
 def start_analysis() -> bool:
