@@ -31,6 +31,11 @@
                   "uci": "a2a3",
                   "san": "a3",
                   "explanation": "a3 gives up about 0.4 pawns compared with e4: the position is +0.31 before the move and −0.11 after it. This is an inaccuracy — playable, but it concedes ground. The best reply is e5."
+                },
+                {
+                  "uci": "g2g3",
+                  "san": "g3",
+                  "explanation": "g3 gives up about 0.3 pawns compared with e4: the position is +0.31 before the move and level after it. Strictly speaking this is not a mistake — the line still wants e4, so this is about learning the repertoire rather than avoiding a bad move. The best reply is d5."
                 }
               ]
             },
@@ -5838,6 +5843,11 @@
           "uci": "a2a3",
           "san": "a3",
           "explanation": "a3 gives up about 0.4 pawns compared with e4: the position is +0.31 before the move and −0.11 after it. This is an inaccuracy — playable, but it concedes ground. The best reply is e5."
+        },
+        {
+          "uci": "g2g3",
+          "san": "g3",
+          "explanation": "g3 gives up about 0.3 pawns compared with e4: the position is +0.31 before the move and level after it. Strictly speaking this is not a mistake — the line still wants e4, so this is about learning the repertoire rather than avoiding a bad move. The best reply is d5."
         }
       ]
     },

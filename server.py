@@ -18,13 +18,27 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
+import subprocess
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PORT = int(os.environ.get("PORT", "8099"))
-ROOT = Path(os.environ.get("SITE_ROOT", "/home/jonathan/projects/chessopenings/dist")).resolve()
-STORE = Path(os.environ.get("MISTAKE_STORE", "/home/jonathan/projects/chessopenings/data/mistakes")).resolve()
+PROJECT = Path(os.environ.get("PROJECT_ROOT", "/home/jonathan/projects/chessopenings")).resolve()
+ROOT = Path(os.environ.get("SITE_ROOT", str(PROJECT / "dist"))).resolve()
+STORE = Path(os.environ.get("MISTAKE_STORE", str(PROJECT / "data" / "mistakes"))).resolve()
+WORKER = PROJECT / "scripts" / "process-submissions.mjs"
+
+# systemd's PATH does not include ~/.local/bin, where this box's node lives.
+NODE_BIN = (
+    os.environ.get("NODE_BIN")
+    or shutil.which("node")
+    or next(
+        (p for p in (str(Path.home() / ".local/bin/node"), "/usr/local/bin/node", "/usr/bin/node") if Path(p).exists()),
+        "node",
+    )
+)
 
 # Defensive limits: this endpoint is reachable by anything on the LAN/tailnet.
 MAX_BYTES = 512 * 1024
@@ -70,7 +84,15 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         saved = store(payload)
-        body = json.dumps({"ok": True, "saved": saved}).encode()
+        started = start_analysis()
+        body = json.dumps(
+            {
+                "ok": True,
+                "saved": saved,
+                "count": len(payload["mistakes"]),
+                "analysis": "started" if started else "already-running",
+            }
+        ).encode()
         self.send_response(201)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -78,9 +100,65 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
         self.log_message("stored %d mistake(s) -> %s", len(payload["mistakes"]), saved)
 
+    def do_GET(self) -> None:  # noqa: N802 (stdlib naming)
+        path = self.path.split("?")[0].rstrip("/")
+        if path == "/api/mistakes/status":
+            self.send_json(200, analysis_status())
+            return
+        super().do_GET()
+
+    def send_json(self, code: int, payload: dict) -> None:
+        body = json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def log_message(self, format: str, *args) -> None:  # noqa: A002 (stdlib signature)
         # Keep the journal readable: skip the per-request access log for assets.
         super().log_message(format, *args)
+
+
+def start_analysis() -> bool:
+    """
+    Kick off the note-writing rebuild in the background.
+
+    Returns False when a run is already in flight: the worker writes the same
+    submissions, so a second trigger would only duplicate the engine work.
+    Detached on purpose — the POST must answer immediately rather than hold the
+    connection open for a build.
+    """
+    lock = STORE / ".processing"
+    if lock.exists():
+        return False
+    try:
+        subprocess.Popen(
+            [NODE_BIN, str(WORKER)],
+            cwd=str(PROJECT),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+            env={**os.environ, "PATH": f"{Path(NODE_BIN).parent}:/usr/local/bin:/usr/bin:/bin"},
+        )
+        return True
+    except OSError as error:
+        print(f"could not start analysis worker: {error}", flush=True)
+        return False
+
+
+def analysis_status() -> dict:
+    """Latest worker result, for the app to poll after a send."""
+    try:
+        status = json.loads((STORE / "last-run.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"state": "idle"}
+    running = (STORE / ".processing").exists()
+    # The worker writes 'running' itself, but a crashed worker leaves it behind.
+    if status.get("state") == "running" and not running:
+        return {**status, "state": "failed", "error": status.get("error") or "analysis stopped unexpectedly"}
+    return status
 
 
 def validate(payload: object) -> str | None:

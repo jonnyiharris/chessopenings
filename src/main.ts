@@ -819,17 +819,55 @@ async function sendMistakes(): Promise<void> {
     if (!response.ok) {
       throw new Error(`Server replied ${response.status}`);
     }
-    const result = (await response.json()) as { saved?: string };
+    await response.json(); // { ok, saved, count, analysis }
     sentMistakeCount = payload.mistakes.length;
-    notice = result.saved
-      ? `Sent ${payload.mistakes.length} mistake(s) — stored as ${result.saved}.`
-      : `Sent ${payload.mistakes.length} mistake(s).`;
-  } catch (error) {
-    notice = `Could not send the log: ${error instanceof Error ? error.message : 'network error'}. You can still export it to a file.`;
-  } finally {
+    notice = `Sent ${payload.mistakes.length} mistake(s). The engine is writing explanations…`;
     sendingMistakes = false;
     render();
+    // The notes are compiled into the bundle, so wait for the rebuild before
+    // telling the learner their comments have changed.
+    await watchAnalysis();
+  } catch (error) {
+    sendingMistakes = false;
+    notice = `Could not send the log: ${error instanceof Error ? error.message : 'network error'}. You can still export it to a file.`;
+    render();
   }
+}
+
+/** Poll the server until the analysis finishes, then report what changed. */
+async function watchAnalysis(): Promise<void> {
+  const deadline = Date.now() + 180_000;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    let status: { state?: string; added?: number; error?: string | null } = {};
+    try {
+      const response = await fetch('api/mistakes/status', { cache: 'no-store' });
+      status = (await response.json()) as typeof status;
+    } catch {
+      continue; // transient: the rebuild briefly restarts nothing, but be tolerant
+    }
+    if (status.state === 'running') {
+      notice = 'The engine is still working through your mistakes…';
+      render();
+      continue;
+    }
+    if (status.state === 'failed') {
+      notice = `Sent, but writing the notes failed (${status.error ?? 'unknown error'}). The mistakes were stored, so they can be processed later.`;
+      render();
+      return;
+    }
+    if (status.state === 'done') {
+      const added = status.added ?? 0;
+      notice =
+        added > 0
+          ? `Sent ${sentMistakeCount} mistake(s). ${added} new explanation${added === 1 ? '' : 's'} added — reload to see them.`
+          : `Sent ${sentMistakeCount} mistake(s). Nothing new to explain: these positions already have notes.`;
+      render();
+      return;
+    }
+  }
+  notice = `Sent ${sentMistakeCount} mistake(s). The analysis is taking longer than expected — reload in a minute to see any new notes.`;
+  render();
 }
 
 function downloadMistakes(): void {
