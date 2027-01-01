@@ -280,7 +280,7 @@ function openOpening(openingId: string): void {
 }
 
 function startReview(openingId: string | null): void {
-  const dueCards = getDueCards(data.cards, progress.schedules, progress.walkthroughs, new Date(), openingId);
+  const dueCards = getDueCards(data.cards, progress.schedules, progress.played, new Date(), openingId);
   view = {
     name: 'review',
     openingId,
@@ -307,11 +307,38 @@ function startWalkthrough(openingId: string, lineIds: string[]): void {
   render();
 }
 
+/**
+ * Record that the learner has actually moved in a position. This is what lets
+ * its card into spaced review — nothing else does.
+ */
+function recordPlayed(cardId: string, side: 'w' | 'b'): void {
+  const at = new Date().toISOString();
+  const existing = progress.played[cardId];
+  progress = {
+    ...progress,
+    played: {
+      ...progress.played,
+      [cardId]: {
+        side,
+        firstPlayedAt: existing?.firstPlayedAt ?? at,
+        lastPlayedAt: at,
+      },
+    },
+  };
+  persist();
+}
+
 function handleReviewMove(uci: string): void {
   if (view.name !== 'review' || grading) return;
   const card = currentReviewCard(view.session);
   const nextSession = submitReviewAttempt(view.session, uci);
   view = { ...view, session: nextSession };
+
+  // Playing a card in review also marks the position as played, so a card never
+  // silently vanishes if it was queued before this rule existed.
+  if (card && nextSession.phase === 'feedback') {
+    recordPlayed(card.id, card.side);
+  }
 
   if (card && nextSession.phase === 'feedback' && nextSession.correct === false) {
     rememberMistake({
@@ -383,6 +410,12 @@ function handleWalkthroughMove(uci: string): void {
   const attemptedMove = currentWalkthroughMove(view.state);
   const nextState = submitWalkthroughAttempt(view.state, uci);
   view = { ...view, state: nextState, lineComplete: false };
+
+  // This move was actually played, so its card is now learnable. Attempts
+  // count whether or not they were right; a reveal never reaches here.
+  if (nextState.phase === 'feedback' && attemptedMove) {
+    recordPlayed(`${nextState.line.id}#${attemptedMove.ply}`, attemptedMove.side);
+  }
 
   if (nextState.phase === 'feedback' && nextState.correct === false && attemptedMove) {
     rememberMistake({
@@ -600,7 +633,7 @@ function renderLineItem(opening: Opening, line: Line): string {
 }
 
 function renderOpeningSummaryCard(opening: Opening, now: Date): string {
-  const openingDue = getDueCards(data.cards, progress.schedules, progress.walkthroughs, now, opening.id);
+  const openingDue = getDueCards(data.cards, progress.schedules, progress.played, now, opening.id);
   const lineCount = opening.lines.length;
   const walked = opening.lines.filter((line) => progress.walkthroughs[line.id]?.completed).length;
   const percent = lineCount === 0 ? 0 : Math.round((walked / lineCount) * 100);
@@ -636,7 +669,7 @@ function renderOpeningView(view: Extract<View, { name: 'opening' }>): string {
   }
 
   const now = new Date();
-  const openingDue = getDueCards(data.cards, progress.schedules, progress.walkthroughs, now, opening.id);
+  const openingDue = getDueCards(data.cards, progress.schedules, progress.played, now, opening.id);
   const lineCount = opening.lines.length;
   const walked = opening.lines.filter((line) => progress.walkthroughs[line.id]?.completed).length;
   const unwalked = lineCount - walked;
@@ -660,7 +693,7 @@ function renderOpeningView(view: Extract<View, { name: 'opening' }>): string {
       <span class="meta-pill">${walked} / ${lineCount} walked</span>
       <span class="meta-pill">${openingDue.length} card${openingDue.length === 1 ? '' : 's'} due</span>
     </div>
-    ${openingDue.length === 0 ? '<p class="unlock-note">Complete a line walkthrough to unlock its positions in spaced review.</p>' : ''}
+    ${openingDue.length === 0 ? '<p class="unlock-note">Play a move in a walkthrough to unlock that position in spaced review.</p>' : ''}
   </header>
   <section class="opening-lines-section">
     <div class="line-toolbar">
@@ -709,7 +742,7 @@ function applyLineFilters(): void {
 
 function renderHome(): string {
   const now = new Date();
-  const dueAll = getDueCards(data.cards, progress.schedules, progress.walkthroughs, now);
+  const dueAll = getDueCards(data.cards, progress.schedules, progress.played, now);
   const lines = data.openings.flatMap((opening) => opening.lines);
   const completedLines = lines.filter((line) => progress.walkthroughs[line.id]?.completed).length;
 
@@ -722,7 +755,7 @@ function renderHome(): string {
         <button type="button" class="btn btn-primary btn-large" data-action="review-all" ${dueAll.length === 0 ? 'disabled' : ''}>${dueAll.length === 0 ? 'Nothing due yet' : 'Review due cards'}${dueAll.length > 0 ? `<span class="btn-count">${dueAll.length}</span>` : ''}</button>
         <a class="btn btn-secondary btn-large" href="#openings">Browse openings</a>
       </div>
-      ${dueAll.length === 0 ? '<p class="hero-note">Walk a line to unlock its cards for spaced review.</p>' : ''}
+      ${dueAll.length === 0 ? '<p class="hero-note">Play a move in a walkthrough to unlock that card for spaced review.</p>' : ''}
     </div>
     <div class="hero-stats" aria-label="Progress summary">
       <div class="stat"><span class="stat-number">${dueAll.length}</span><span class="stat-label">cards due now</span></div>
@@ -737,7 +770,7 @@ function renderHome(): string {
         <p class="eyebrow">Repertoire</p>
         <h2>Choose an opening</h2>
       </div>
-      <p>Openings hold their own named lines and progress. Walk a line to unlock its cards for spaced review, then come back when they are due.</p>
+      <p>Openings hold their own named lines and progress. Each position you actually play is unlocked for spaced review — playing a line as White does not queue Black's moves — then comes back when it is due.</p>
     </div>
     <div class="opening-grid">
       ${data.openings.map((opening) => renderOpeningSummaryCard(opening, now)).join('')}
@@ -954,7 +987,7 @@ function renderReviewSummary(view: Extract<View, { name: 'review' }>, opening: O
   const correct = session.correctFirstCount;
   const missed = reviewed - correct;
   const accuracy = reviewed > 0 ? Math.round((correct / reviewed) * 100) : 0;
-  const remaining = getDueCards(data.cards, progress.schedules, progress.walkthroughs, new Date(), view.openingId).length;
+  const remaining = getDueCards(data.cards, progress.schedules, progress.played, new Date(), view.openingId).length;
   const reviewAgainAttributes = view.openingId
     ? `data-action="review-opening" data-opening="${escapeHtml(view.openingId)}"`
     : 'data-action="review-all"';

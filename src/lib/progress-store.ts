@@ -1,3 +1,4 @@
+import type { Side } from '../data/types';
 import type { ScheduleCard } from './scheduler';
 
 export interface WalkthroughProgress {
@@ -6,10 +7,23 @@ export interface WalkthroughProgress {
   lastCompletedAt: string | null;
 }
 
+/**
+ * A position the learner has actually moved in. Cards only enter spaced review
+ * through one of these, so merely opening a line teaches nothing and a line
+ * played as White never queues Black's moves.
+ */
+export interface PlayedCard {
+  side: Side;
+  firstPlayedAt: string;
+  lastPlayedAt: string;
+}
+
 export interface ProgressState {
   version: 1;
   schedules: Record<string, ScheduleCard>;
   walkthroughs: Record<string, WalkthroughProgress>;
+  /** Keyed by review-card id, e.g. `italian-game/classical-bg5-pin#3`. */
+  played: Record<string, PlayedCard>;
 }
 
 export interface LoadProgressResult {
@@ -21,7 +35,7 @@ export const STORAGE_KEY = 'chess-opening-trainer:v1';
 export const BACKUP_KEY = `${STORAGE_KEY}:backup`;
 
 export function emptyProgress(): ProgressState {
-  return { version: 1, schedules: {}, walkthroughs: {} };
+  return { version: 1, schedules: {}, walkthroughs: {}, played: {} };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -58,6 +72,15 @@ function isWalkthroughProgress(value: unknown): value is WalkthroughProgress {
   );
 }
 
+function isPlayedCard(value: unknown): value is PlayedCard {
+  if (!isRecord(value)) return false;
+  return (
+    (value.side === 'w' || value.side === 'b') &&
+    typeof value.firstPlayedAt === 'string' &&
+    typeof value.lastPlayedAt === 'string'
+  );
+}
+
 function isProgressState(value: unknown): value is ProgressState {
   if (!isRecord(value) || value.version !== 1) return false;
   if (!isRecord(value.schedules) || !isRecord(value.walkthroughs)) return false;
@@ -89,7 +112,16 @@ export function loadProgress(storage: Storage): LoadProgressResult {
     if (!isProgressState(parsed)) {
       throw new Error('Stored progress has an unexpected shape.');
     }
-    return { progress: parsed };
+    // `played` post-dates the first release: tolerate its absence, and drop any
+    // individual entry that does not validate rather than losing everything.
+    const rawPlayed = (parsed as { played?: unknown }).played;
+    const played: Record<string, PlayedCard> = {};
+    if (isRecord(rawPlayed)) {
+      for (const [cardId, entry] of Object.entries(rawPlayed)) {
+        if (isPlayedCard(entry)) played[cardId] = entry;
+      }
+    }
+    return { progress: { ...parsed, played } };
   } catch {
     try {
       storage.setItem(BACKUP_KEY, raw);

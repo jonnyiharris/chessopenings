@@ -61,7 +61,7 @@ describe('progress store', () => {
     expect(result.warning).toBeUndefined();
   });
 
-  it('round-trips schedules and walkthrough completions', () => {
+  it('round-trips schedules, walkthrough completions and played positions', () => {
     const storage = new MemoryStorage();
     const progress: ProgressState = {
       version: 1,
@@ -69,11 +69,49 @@ describe('progress store', () => {
       walkthroughs: {
         'line': { completed: true, bestMistakes: 0, lastCompletedAt: '2027-01-01T02:00:00.000Z' },
       },
+      played: {
+        'line#1': {
+          side: 'w',
+          firstPlayedAt: '2027-01-01T01:00:00.000Z',
+          lastPlayedAt: '2027-01-01T02:00:00.000Z',
+        },
+      },
     };
     saveProgress(progress, storage);
     const loaded = loadProgress(storage);
     expect(loaded.warning).toBeUndefined();
     expect(loaded.progress).toEqual(progress);
+  });
+
+  it('accepts progress saved before `played` existed', () => {
+    const storage = new MemoryStorage();
+    // Shape written by the first release: no `played` key at all.
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: 1, schedules: {}, walkthroughs: {} }),
+    );
+    const loaded = loadProgress(storage);
+    expect(loaded.warning).toBeUndefined();
+    expect(loaded.progress.played).toEqual({});
+  });
+
+  it('drops individual malformed played entries instead of failing the load', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        schedules: {},
+        walkthroughs: {},
+        played: {
+          'good#1': { side: 'w', firstPlayedAt: 'a', lastPlayedAt: 'b' },
+          'bad#1': { side: 'sideways' },
+          'bad#2': { side: 'b' },
+        },
+      }),
+    );
+    const loaded = loadProgress(storage);
+    expect(Object.keys(loaded.progress.played)).toEqual(['good#1']);
   });
 
   it('backs up corrupt JSON and starts a fresh profile with a warning', () => {

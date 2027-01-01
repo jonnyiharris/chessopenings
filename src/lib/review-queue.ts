@@ -1,24 +1,26 @@
 import type { ReviewCard } from '../data/types';
-import type { WalkthroughProgress } from './progress-store';
+import type { PlayedCard } from './progress-store';
 import type { ScheduleCard } from './scheduler';
 
 export const DEFAULT_REVIEW_LIMIT = 20;
 
 /**
- * A card can enter spaced review only after its line has been completed as a
- * walkthrough. Cards that already have an SRS schedule (for example progress
- * created before this rule existed) remain available so existing schedules are
- * never silently dropped.
+ * A card enters spaced review only once the learner has actually moved in that
+ * position. Opening a line, reading it, or letting the opponent's moves play
+ * themselves teaches nothing, so none of those queue a card.
+ *
+ * Cards that already have an SRS schedule stay available — progress created
+ * before this rule existed must never be silently dropped.
  */
 export function isCardDue(
   card: ReviewCard,
   schedules: Record<string, ScheduleCard>,
-  walkthroughs: Record<string, WalkthroughProgress>,
+  played: Record<string, PlayedCard>,
   now: Date,
 ): boolean {
   const schedule = schedules[card.id];
   if (!schedule) {
-    return walkthroughs[card.lineId]?.completed === true;
+    return played[card.id] !== undefined;
   }
   return Date.parse(schedule.dueAt) <= now.getTime();
 }
@@ -26,7 +28,7 @@ export function isCardDue(
 export function getDueCards(
   cards: ReviewCard[],
   schedules: Record<string, ScheduleCard>,
-  walkthroughs: Record<string, WalkthroughProgress>,
+  played: Record<string, PlayedCard>,
   now: Date,
   openingId?: string | null,
 ): ReviewCard[] {
@@ -34,7 +36,7 @@ export function getDueCards(
     .filter(
       (card) =>
         (!openingId || card.openingId === openingId) &&
-        isCardDue(card, schedules, walkthroughs, now),
+        isCardDue(card, schedules, played, now),
     )
     .sort((a, b) => {
       const scheduleA = schedules[a.id];
