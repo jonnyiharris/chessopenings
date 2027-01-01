@@ -100,16 +100,20 @@ interface WalkthroughView {
   results: WalkthroughResult[];
   lastMove: LastMoveNote | null;
   lineComplete: boolean;
-  /** Which commentary card drives the board's square highlights. */
-  commentFocus: CommentFocus;
+  /**
+   * Which commentary drives the board's square highlights. `null` means
+   * nothing is highlighted: highlights are opt-in, chosen by clicking a comment.
+   */
+  commentFocus: CommentFocus | null;
 }
 
-type CommentFocus = 'yours' | 'opponent';
+/** `current` is the comment for the move just played (feedback/review). */
+type CommentFocus = 'yours' | 'opponent' | 'current';
 
 type View =
   | { name: 'home' }
   | { name: 'opening'; openingId: string }
-  | { name: 'review'; openingId: string | null; session: ReviewSessionState }
+  | { name: 'review'; openingId: string | null; session: ReviewSessionState; commentFocus: CommentFocus | null }
   | WalkthroughView;
 
 let view: View = { name: 'home' };
@@ -213,6 +217,7 @@ function startReview(openingId: string | null): void {
     name: 'review',
     openingId,
     session: createReviewSession(limitReviewQueue(dueCards)),
+    commentFocus: null,
   };
   render();
 }
@@ -229,7 +234,7 @@ function startWalkthrough(openingId: string, lineIds: string[]): void {
     state: createWalkthrough(firstLine, firstLine.learnerColor),
     results: [],
     lastMove: null,
-    lineComplete: false, commentFocus: 'yours',
+    lineComplete: false, commentFocus: null,
   };
   render();
 }
@@ -242,7 +247,7 @@ function handleReviewMove(uci: string): void {
 
 function handleRevealReview(): void {
   if (view.name !== 'review') return;
-  view = { ...view, session: revealReview(view.session) };
+  view = { ...view, session: revealReview(view.session), commentFocus: null };
   render();
 }
 
@@ -266,7 +271,7 @@ async function handleGrade(grade: Grade): Promise<void> {
     persist();
 
     if (view === reviewView) {
-      view = { ...reviewView, session: advanceReview(reviewView.session) };
+      view = { ...reviewView, session: advanceReview(reviewView.session), commentFocus: null };
     }
   } catch {
     notice = 'Could not update the review schedule. Please try again.';
@@ -329,7 +334,7 @@ function handleBackWalkthrough(): void {
     ...view,
     state: previous,
     lastMove: null,
-    lineComplete: false, commentFocus: view.commentFocus,
+    lineComplete: false, commentFocus: null,
     results: wasComplete
       ? view.results.filter((result) => result.lineId !== previous.line.id)
       : view.results,
@@ -403,7 +408,9 @@ function advanceWalkthroughFromFeedback(): void {
         replyExplanation,
         replyFen,
       };
-  view = { ...view, state: advanced, lastMove, lineComplete: false };
+  // A new position means no comment is selected: highlights stay off until the
+  // learner clicks the comment they want mapped onto the board.
+  view = { ...view, state: advanced, lastMove, lineComplete: false, commentFocus: null };
   render();
 }
 
@@ -418,7 +425,7 @@ function handleNextLine(): void {
     lineIndex: nextIndex,
     state: createWalkthrough(nextLine, view.learnerColor),
     lastMove: null,
-    lineComplete: false, commentFocus: view.commentFocus,
+    lineComplete: false, commentFocus: null,
   };
   render();
 }
@@ -431,7 +438,7 @@ function handleSide(side: Color): void {
     learnerColor: side,
     state: createWalkthrough(line, side),
     lastMove: null,
-    lineComplete: false, commentFocus: view.commentFocus,
+    lineComplete: false, commentFocus: null,
   };
   render();
 }
@@ -645,7 +652,16 @@ function renderHome(): string {
   </footer>`;
 }
 
-function renderReviewFeedback(card: ReviewCard, session: ReviewSessionState): string {
+/** The "Why this move?" callout. Clicking it toggles the board's square highlights. */
+function renderExplanation(text: string, fen: string, focus: CommentFocus | null): string {
+  const active = focus === 'current';
+  return `<div class="explanation is-focusable${active ? ' is-active' : ''}" data-action="focus-comment" data-focus="current" role="button" tabindex="0" aria-pressed="${active}">
+      <h3>Why this move?<span class="focus-hint">${active ? 'Highlighting' : 'Show on board'}</span></h3>
+      <p>${renderCommentText(text, fen)}</p>
+    </div>`;
+}
+
+function renderReviewFeedback(card: ReviewCard, session: ReviewSessionState, focus: CommentFocus | null): string {
   const tone = session.revealed ? 'revealed' : session.correct ? 'correct' : 'wrong';
   const title = session.revealed ? 'Answer revealed' : session.correct ? 'Correct' : 'Not quite';
   const mark = session.revealed ? '?' : session.correct ? '✓' : '×';
@@ -667,10 +683,7 @@ function renderReviewFeedback(card: ReviewCard, session: ReviewSessionState): st
       </div>
     </div>
     ${wrongMove ? renderWrongMoveNote(wrongMove, card.fenBefore) : ''}
-    <div class="explanation">
-      <h3>Why this move?</h3>
-      <p>${renderCommentText(card.explanation, card.fenAfter)}</p>
-    </div>
+    ${renderExplanation(card.explanation, card.fenAfter, focus)}
     <div class="grade-block">
       <p class="grade-prompt">${grading ? 'Saving your review…' : 'How well did you recall it?'}</p>
       <div class="grade-buttons">
@@ -755,7 +768,7 @@ function renderReview(view: Extract<View, { name: 'review' }>): string {
   const currentSide = sideName(card.side);
   const openingLabel = opening ? ` · ${escapeHtml(opening.name)}` : '';
   const promptBlock = inFeedback
-    ? renderReviewFeedback(card, view.session)
+    ? renderReviewFeedback(card, view.session, view.commentFocus)
     : `<div class="prompt-block">
         <h2>Find the next move</h2>
         <p>This position comes from <strong>${escapeHtml(card.lineName)}</strong>. Make the move you have learned for <strong>${currentSide.toLowerCase()}</strong>.</p>
@@ -845,17 +858,14 @@ function renderWalkthroughFeedback(view: WalkthroughView, move: NonNullable<Retu
       </div>
     </div>
     ${wrongMove ? renderWrongMoveNote(wrongMove, move.fenBefore) : ''}
-    <div class="explanation">
-      <h3>Why this move?</h3>
-      <p>${renderCommentText(move.explanation, move.fenAfter)}</p>
-    </div>
+    ${renderExplanation(move.explanation, move.fenAfter, view.commentFocus)}
     ${completionBanner}
     ${completionActions}
     <p class="source-note">Repertoire guidance from this line's notes.</p>
   </div>`;
 }
 
-function renderLastMoveNote(note: LastMoveNote, focus: CommentFocus): string {
+function renderLastMoveNote(note: LastMoveNote, focus: CommentFocus | null): string {
   const replyCard =
     note.replySan && note.replyExplanation
       ? `<div class="last-move-card last-move-card--opponent${focus === 'opponent' ? ' is-active' : ''}" data-action="focus-comment" data-focus="opponent" role="button" tabindex="0" aria-pressed="${focus === 'opponent'}">
@@ -985,7 +995,7 @@ function mountActiveBoard(): void {
       orientation: card.side === 'w' ? 'white' : 'black',
       interactive: !inFeedback && !grading,
       highlightUci: inFeedback ? card.uci : null,
-      commentSquares: inFeedback ? extractSquareRefs(card.explanation) : [],
+      commentSquares: inFeedback && view.commentFocus === 'current' ? extractSquareRefs(card.explanation) : [],
       onMove: handleReviewMove,
     });
     return;
@@ -994,13 +1004,16 @@ function mountActiveBoard(): void {
   if (view.name === 'walkthrough' && view.state.phase !== 'complete') {
     const move = currentWalkthroughMove(view.state);
     const inFeedback = view.state.phase === 'feedback';
-    // Highlights follow the commentary the learner has selected: either the
-    // justification for their own move, or the explanation of the reply.
-    const focusedText =
-      view.lastMove && view.commentFocus === 'opponent'
-        ? (view.lastMove.replyExplanation ?? '')
-        : (view.lastMove?.explanation ?? '');
-    const commentSquares = inFeedback && move ? extractSquareRefs(move.explanation) : extractSquareRefs(focusedText);
+    // Highlights are opt-in: only the comment the learner has actually clicked
+    // marks up the board. With nothing selected the board stays clean.
+    let commentSquares: string[] = [];
+    if (view.commentFocus === 'current' && inFeedback && move) {
+      commentSquares = extractSquareRefs(move.explanation);
+    } else if (view.commentFocus === 'yours' && view.lastMove) {
+      commentSquares = extractSquareRefs(view.lastMove.explanation);
+    } else if (view.commentFocus === 'opponent' && view.lastMove?.replyExplanation) {
+      commentSquares = extractSquareRefs(view.lastMove.replyExplanation);
+    }
     mountBoard(host, {
       fen: walkthroughBoardFen(view.state),
       orientation: view.learnerColor,
@@ -1130,10 +1143,13 @@ app.addEventListener('click', (event) => {
       break;
     }
     case 'focus-comment': {
-      const focus = target.dataset.focus;
-      if (view.name !== 'walkthrough' || (focus !== 'yours' && focus !== 'opponent')) break;
-      if (view.commentFocus === focus) break;
-      view = { ...view, commentFocus: focus };
+      const raw = target.dataset.focus;
+      if (raw !== 'yours' && raw !== 'opponent' && raw !== 'current') break;
+      if (view.name !== 'walkthrough' && view.name !== 'review') break;
+      // Clicking the selected comment again clears it, so highlights can be
+      // turned off without hunting for another control.
+      const next = view.commentFocus === raw ? null : raw;
+      view = { ...view, commentFocus: next };
       render();
       break;
     }
