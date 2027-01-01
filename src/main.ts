@@ -886,7 +886,10 @@ function renderWalkthrough(view: WalkthroughView): string {
         <div id="board-host" class="board-host"></div>
         <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
       </div>
-      ${inFeedback && move ? `<div class="board-comment">${renderWalkthroughFeedback(view, move)}</div>` : ''}
+      <div class="board-comment">
+        ${inFeedback && move ? renderWalkthroughFeedback(view, move) : ''}
+        ${!inFeedback && view.lastMove ? renderLastMoveNote(view.lastMove, view.commentFocus) : ''}
+      </div>
     </div>
     <aside class="panel study-panel">
       <div class="study-meta">
@@ -914,8 +917,7 @@ function renderWalkthrough(view: WalkthroughView): string {
               <h2>Your move</h2>
               <p><strong>${learnerSide}</strong> to play. Find the next move in this line.</p>
               <button type="button" class="btn btn-ghost" data-action="reveal-walkthrough">Reveal move</button>
-            </div>
-            ${view.lastMove ? renderLastMoveNote(view.lastMove, view.commentFocus) : ''}`
+            </div>`
       }
       ${renderMoveHistory(view.state)}
       <div class="panel-foot">

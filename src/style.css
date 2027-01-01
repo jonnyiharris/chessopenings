@@ -878,6 +878,21 @@ h4 {
 
 .board-comment {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The comment cards sit directly under the board (and beside it on wide
+   screens) so the explanation and the highlighted squares are read together. */
+.board-comment .last-move-note {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.board-comment .last-move-card {
+  padding: 12px 14px 13px;
 }
 
 .board-comment .feedback {
@@ -1884,15 +1899,17 @@ h4 {
     align-items: start;
   }
 
-  /* In feedback the explanation becomes a third column so it is readable
-     without moving the board off screen. */
-  .study-stage:has(> .board-comment) {
+  /* Desktop: commentary sits beside the board whenever there is something to
+     read, so the board never has to move off screen. */
+  .study-stage:has(.board-comment .feedback),
+  .study-stage:has(.board-comment .last-move-note) {
     display: grid;
     grid-template-columns: auto minmax(300px, 1fr);
     align-items: start;
   }
 
-  .study-stage:has(> .board-comment) .board-column {
+  .study-stage:has(.board-comment .feedback) .board-column,
+  .study-stage:has(.board-comment .last-move-note) .board-column {
     width: min(100%, 560px);
   }
 }
@@ -1930,6 +1947,161 @@ h4 {
 
   .stat {
     padding: 16px 17px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Phone study screens: board and comment must share the viewport.
+     The board is capped by height, not just width, so a landscape-ish or
+     short phone still leaves room for the explanation underneath. */
+  .board-host {
+    width: min(100%, calc(100dvh - 330px));
+    min-width: 0;
+    margin: 0 auto;
+  }
+
+  .board-column {
+    padding: 6px 6px 8px;
+    border-radius: 16px;
+  }
+
+  .board-hint {
+    display: none;
+  }
+
+  .study-stage {
+    gap: 8px;
+  }
+
+  .study-stage > .board-column {
+    width: min(100%, calc(100dvh - 330px));
+    margin: 0 auto;
+  }
+
+  .view-top.is-compact {
+    margin-bottom: 8px;
+  }
+
+  .view-top.is-compact .back-link {
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  .view-top.is-compact .view-title-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .view-top.is-compact h1 {
+    font-size: 15.5px;
+    line-height: 1.15;
+  }
+
+  .view-top.is-compact .eyebrow {
+    margin-bottom: 2px;
+    font-size: 9.5px;
+  }
+
+  .view-top.is-compact .counter {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+
+  /* Compact commentary: drop decorative chrome, keep what is instructive. */
+  .board-comment .last-move-card {
+    padding: 9px 11px 10px;
+  }
+
+  .board-comment .last-move-label {
+    margin-bottom: 2px;
+    font-size: 10px;
+  }
+
+  .board-comment .last-move-text {
+    font-size: 12.5px;
+    line-height: 1.42;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .board-comment .last-move-card.is-active .last-move-text {
+    -webkit-line-clamp: 5;
+  }
+
+  .board-comment .feedback {
+    padding: 10px 12px 11px;
+    border-radius: 14px;
+  }
+
+  .board-comment .feedback-head {
+    gap: 8px;
+  }
+
+  .board-comment .feedback-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 17px;
+  }
+
+  .board-comment .feedback-head .eyebrow {
+    margin-bottom: 1px;
+    font-size: 9.5px;
+  }
+
+  .board-comment .expected-move {
+    font-size: 20px;
+  }
+
+  .board-comment .explanation,
+  .board-comment .wrong-move-note {
+    margin-top: 8px;
+    padding: 8px 10px 9px;
+    border-left-width: 3px;
+  }
+
+  .board-comment .explanation h3,
+  .board-comment .wrong-move-note h3 {
+    margin-bottom: 2px;
+    font-size: 9.5px;
+  }
+
+  .board-comment .explanation p,
+  .board-comment .wrong-move-note p {
+    font-size: 12.5px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .board-comment .button-row {
+    margin-top: 8px;
+  }
+
+  .board-comment .source-note {
+    display: none;
+  }
+
+  .board-comment .grade-block {
+    margin-top: 8px;
+  }
+
+  .board-comment .grade-prompt {
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+
+  .board-comment .line-complete-banner {
+    margin-top: 8px;
+    padding: 9px 11px;
+  }
+
+  .study-layout {
+    gap: 10px;
   }
 }
 
