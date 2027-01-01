@@ -1,0 +1,26 @@
+[Event "Sicilian Defense"]
+[Line "Najdorf: English Attack"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "Black's most flexible Sicilian: ...a6 controls b5 and keeps counterplay flexible while White sets up Be3/f3/Qd2 and O-O-O for a g4-g5 kingside attack; Black meets it with ...e5/...Be6/...Be7 and queenside ...b5-b4 play."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. Nf3 { Develops a knight toward the centre and supports a future d4 break, preparing to contest the c-file. }
+2... d6 { Supports c5 and controls e5, preparing ...Nf6 and ...cxd4 without committing the king's bishop yet. }
+3. d4 { Strikes the centre to open lines, offering a pawn exchange that gives White more space and central files. }
+3... cxd4 { Exchanges the c-pawn for White's d-pawn, opening the c-file for the rook and queen and preparing ...Nf6. }
+4. Nxd4 { Recaptures with the knight, centralizing it on d4 and preparing to develop the queenside pieces. }
+4... Nf6 { Develops with tempo on e4, forcing White to defend the central pawn and preparing ...a6 or ...e5. }
+5. Nc3 { Develops the b1 knight and protects e4, completing White's central setup before castling. }
+5... a6 { The Najdorf move: takes b5 away from pieces, prepares ...e5, and keeps queenside counterplay flexible. }
+6. Be3 { Develops the bishop to e3, where it protects the d4 knight and prepares Qd2 before castling long. }
+6... e5 {Gains a tempo on the knight on d4 and claims central space, forcing it to retreat and opening the f8 bishop. Black chooses ...e5 rather than the ...e6 Scheveningen setup because ...e5 hits the d4 knight with tempo and frees f8 for the bishop; the trade-off is the backward d6 pawn and a hole on d5, but Black gains time for ...Be6/...Be7. | Wrong e7e6: ...e6 would be the Scheveningen setup: it keeps a small centre but lets White keep the knight on d4 and build with g4/g5; ...e5 first drives the knight with tempo and frees f8 for ...Be7.}
+7. Nb3 { Retreats from the centre to b3, avoiding further tempi and keeping an eye on c5 and d4. }
+7... Be6 { Develops the bishop to e6, hitting the knight on b3 and supporting the ...d5 break; White must defend e4. }
+8. f3 { Strengthens e4, prevents ...Ng4, and prepares Qd2, queenside castling and a future g4 pawn storm: the English Attack setup. }
+8... Be7 {Develops the last minor piece and clears the back rank for castling; Black will finish with ...Nbd7 and seek ...b5. Black develops ...Be7 only now: ...e5 and ...Be6 came first to drive the knight from d4 and hit b3, and ...Be7 clears the back rank for castling; the move order gets the bishop out before White's g4-g5 attack.}
+9. Qd2 { Centralizes the queen behind the central pawns and prepares queenside castling, putting the rook on d1. }
+9... O-O { Castles into safety, connects the rooks, and moves the king away from the central files before White attacks. }
+10. O-O-O {Castles queenside, placing the rook on d1 on the semi-open d-file and preparing g4 to attack on the kingside. White castles before g4 for the same reason as in the other English Attack lines: the king must leave the centre before the pawn storm opens lines, or Black's ...b5-b4 counterplay arrives with tempo.}
+10... Nbd7 { Finishes development by moving the b8 knight to d7, where it supports e5 and prepares ...b5. }

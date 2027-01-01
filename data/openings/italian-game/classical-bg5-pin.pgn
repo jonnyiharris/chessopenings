@@ -1,0 +1,24 @@
+[Event "Italian Game"]
+[Line "Classical Variation: Bg5 Pin"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "White uses the pin on f6 to trade and post a knight on d5; Black must decide whether to weaken the kingside with ...h6 or allow the trade."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. | Wrong e2e3: 1.e3 is a passive move order: it blocks the c1 bishop's diagonal and does not fight for the centre; 1.e4 opens both the bishop and queen and claims the central squares first. }
+1... e5 { Mirrors White's central claim and opens the f8 bishop, refusing to concede the centre. }
+2. Nf3 { Develops a knight toward the centre and immediately attacks the undefended e5 pawn, forcing Black to respond. }
+2... Nc6 { Defends e5 with a developing move and contests d4, sharing the central burden. }
+3. Bc4 { Places the bishop on an active diagonal aimed at f7, Black's weakest square, and clears the way for castling. }
+3... Bc5 { Copies the bishop's active diagonal, targeting f2 and preparing to castle quickly; this is the Giuoco Piano. }
+4. d3 {Supports e4 and keeps the centre flexible, delaying d4 in a quiet classical setup. The move-order choice is deliberate: instead of the immediate c3-d4 main line, d3 keeps the c-pawn free and steers to Nc3/Bg5, accepting less central space for a flexible setup. | Wrong c2c3: 7.c3 heads straight for the main Giuoco Piano c3-d4 setup and gives up the d3/Nc3/Bg5 plan; committing the c-pawn lets Black meet d4 with ...Nf6/...d5 before the pin is ready.}
+4... Nf6 { Develops the knight and attacks e4, forcing White to defend or advance the central pawn. }
+5. Nc3 {Develops the b1 knight and defends e4, completing White's setup before pinning the knight on f6. With Black committed to ...d6 rather than ...Bg4, White can develop Nc3 before castling without allowing a pin on the knight.}
+5... d6 { Gives the centre a solid base and opens the c8 bishop, preparing to castle. }
+6. Bg5 {Pins the f6 knight to the queen on d8 along the g5-f6-e7-d8 diagonal and threatens Bxf6, doubling Black's f-pawns. White chooses the pin now because ...d6 has left the f6 knight tied to the queen; ...h6 still costs Black a tempo and weakens the kingside.}
+6... h6 { Challenges the bishop with the h-pawn and gives the king a flight square, forcing White to decide whether to trade. }
+7. Bxf6 { Trades the bishop for the knight, removing a key defender of d5 and e4 and preparing to occupy d5 with a knight. }
+7... Qxf6 { Recaptures with the queen, restoring material and keeping the queen active, though it will be chased by Nd5. }
+8. Nd5 { Jumps the knight to d5 with tempo on the queen, attacking f6 and c7 and taking advantage of the trade. }
+8... Qd8 { Retreats the queen to d8, avoiding further attacks and preparing to castle kingside. }
+9. c3 { Supports d4 and keeps the centre stable while maintaining the knight on its advanced post. }
+9... O-O { Castles into safety, connecting the rooks and removing the king from the centre before White opens the d-file. }

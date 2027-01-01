@@ -1,0 +1,22 @@
+[Event "Sicilian Defense"]
+[Line "Closed Sicilian"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "White avoids an early d4, fianchettoes on g2 and builds a slow kingside attack with f4 and Nf3/Nge2; Black mirrors with ...g6/...Bg7 and castles, aiming for ...f5 or ...Rb8 counterplay."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. Nc3 { The Closed Sicilian: develops the knight first, preparing g3 and Bg2 for a slow kingside build-up. }
+2... Nc6 { Develops the b8 knight and contests d4, preparing ...g6 and ...Bg7. }
+3. g3 { Prepares to fianchetto the f1 bishop on g2, aiming at the long diagonal and supporting a central pawn advance. }
+3... g6 { Prepares to fianchetto the f8 bishop on g7, mirroring White's kingside development. }
+4. Bg2 { Completes the fianchetto, placing the bishop on g2 where it eyes d5 and b7 along the long diagonal. }
+4... Bg7 { Completes Black's fianchetto, placing the bishop on the long diagonal where it pressures d4 and b2. }
+5. d3 { Supports e4 and opens the c1 bishop's diagonal, building a compact pawn chain. }
+5... d6 { Gives the centre a solid foundation and opens the c8 bishop, preparing ...e6 and ...Nf6. }
+6. Be3 {Develops the bishop to e3, supporting d4 and preparing Qd2. White plays Be3/Qd2/f4 without Nf3 because the g3 pawn supports f4 and White wants the f-pawn moving before Black's ...f5; the trade-off is that the g1 knight is slow to develop and ...Nd4 can become annoying. | Wrong g1f3: Nf3 would occupy f3 and block the f-pawn's advance to f4, slowing the kingside attack; Be3 supports d4 and keeps the f-file clear for f4.}
+6... e6 { Builds a solid pawn chain and prepares ...Nge7 and ...O-O, completing a flexible kingside setup. }
+7. Qd2 { Centralizes the queen on d2, preparing queenside castling and supporting f4 in the kingside attack. }
+7... Nge7 {Repositions the g8 knight to e7, preparing ...O-O and ...Nd4 or ...Nf5. Black chooses ...Nge7 rather than ...Nf6 because the knight on e7 supports the ...f5 break and avoids being hit by f4-f5; ...Nf6 would block the f-pawn and give White a target on e5/f5.}
+8. f4 { Gains space on the kingside and prepares Nf3 and O-O, beginning the Closed Sicilian attack. }
+8... O-O { Castles into safety, connecting the rooks and preparing ...f5 to challenge White's centre. }

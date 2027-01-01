@@ -1,0 +1,22 @@
+[Event "Sicilian Defense"]
+[Line "Alapin Variation"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "The Alapin: White supports d4 with c3, aims for a broad centre, and accepts an isolated d-pawn in return for active pieces and the cramping e5 pawn."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. c3 { The Alapin Variation: supports d4 with the c-pawn, aiming for a broad central pawn duo and avoiding open Sicilian complications. }
+2... Nf6 { Develops the knight to f6, attacking e4 and preparing to challenge the centre. }
+3. e5 {Instead of developing with 3.Nf3 (which lets Black ...d5 and equalizes quickly), pushing e5 gains space and puts the question to the f6 knight; the trade-off is that White's d4 pawn can become isolated after ...cxd4, so the Alapin accepts a less flexible structure for central space. | Wrong g1f3: 3.Nf3 is the quieter move order: it lets Black meet ...d5 and equalize quickly; 3.e5 gains space and forces the knight to d5, accepting an isolated d-pawn in return for the bind.}
+3... Nd5 { Retreats the knight to the central d5 square, where it is safe from the pawn advance and contests the centre. }
+4. d4 { Builds a broad centre and attacks c5, forcing Black to resolve the central tension. }
+4... cxd4 { Exchanges the c-pawn for White's d-pawn, opening the c-file and relieving the pressure on Black's centre. }
+5. Nf3 {Develops the knight and prepares to recapture on d4 with the c-pawn. White plays Nf3 before cxd4: developing first puts the knight on its best square and keeps the c-pawn ready to recapture on d4; committing cxd4 immediately would fix the centre before the kingside pieces are out.}
+5... Nc6 { Develops the b8 knight and attacks d4, increasing pressure on White's central pawn. }
+6. cxd4 { Restores a central pawn on d4 and builds the Alapin pawn centre; the d4 pawn can become isolated, so White relies on active pieces and the cramping e5 pawn. }
+6... d6 {Challenges White's advanced e5 pawn and opens the c8 bishop, preparing to develop the kingside. Black chooses ...d6 before developing the kingside: it challenges White's advanced e5 pawn at once and opens the c8 bishop; delaying ...d6 would let White defend e5 and build a bind.}
+7. Bc4 { Develops the bishop to c4, aiming at f7 and pressuring the knight on d5. }
+7... Nb6 { Retreats the knight from d5 to b6, stepping out of the bishop's line and preparing ...Nc4 or ...Bd7. }
+8. Bb5 { Pins the knight on c6 to the king along the b5-e8 diagonal, increasing pressure on Black's centre. }
+8... Bd7 { Plays ...Bd7 to defend the pinned knight on c6 and prepare to castle, breaking the pin's effect. }

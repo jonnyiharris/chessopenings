@@ -1,0 +1,22 @@
+[Event "Italian Game"]
+[Line "Two Knights Defense: Quiet Line 4.d3"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "White declines the sharp Ng5 attack and builds a compact Italian setup; Black develops calmly with ...Bc5, ...d6 and ...O-O, then expands on the queenside with ...a6, ...Ba7 and ...b5."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... e5 { Mirrors White's central claim and opens the f8 bishop, refusing to concede the centre. }
+2. Nf3 { Develops a knight toward the centre and immediately attacks the undefended e5 pawn, forcing Black to respond. }
+2... Nc6 { Defends e5 with a developing move and contests d4, sharing the central burden. }
+3. Bc4 { Places the bishop on an active diagonal aimed at f7, Black's weakest square, and clears the way for castling. }
+3... Nf6 { Develops the knight and attacks e4, inviting White to choose between the sharp 4.Ng5 and quieter setups. }
+4. d3 {Declines the sharp attack on f7 and supports e4, choosing a solid Italian setup that keeps the bishop on its active diagonal. Choosing 4.d3 rather than 4.Ng5 declines the Fried Liver and ...d5 Two Knights complications: White keeps a compact Italian setup and the bishop on c4, but gives Black a solid ...Bc5/...d6 game with less immediate pressure. | Wrong f3g5: 4.Ng5 attacks f7 and enters the sharp Fried Liver/Two Knights main lines; if you want the quiet setup, d3 keeps the bishop on c4 and avoids ...d5 complications.}
+4... Bc5 { Develops the bishop to an active diagonal and targets f2, preparing to castle quickly. }
+5. O-O {Castles into safety and activates the rook, delaying central pawn moves until Black commits. Castling before c3 keeps the king safe and invites Black to commit ...d6/...O-O first; if White pushes c3 immediately, ...d5 or ...Bg4 can hit the centre before the king is tucked away.}
+5... d6 { Gives the centre a solid base and opens the c8 bishop, preparing to castle. }
+6. c3 { Supports d4 and prepares the central pawn break while keeping White's structure compact. }
+6... O-O { Castles and connects the rooks, completing Black's kingside development in a quiet position. }
+7. Nbd2 {Develops the b1 knight to d2, reinforcing e4 and c4 and preparing to reroute it to f1 or b3. Nbd2 comes after castling because the b1 knight supports e4/c4 and prepares Bb3/Bc2; with the king safe and Black committed to ...a6/...Ba7, White chooses the knight's route before deciding on d4.}
+7... a6 { Takes b5 away from White's pieces and prepares ...Ba7, gaining queenside space without weakening the centre. }
+8. Bb3 {Retreats the bishop from c4 to b3, keeping it aimed at f7 and avoiding tempos from ...Na5 or ...d5. Moving the bishop to b3 is proactive: if White waits, ...Na5 or ...d5 gains tempo on the c4 bishop; the retreat keeps it aimed at f7 while clearing c4 for the knight.}
+8... Ba7 { Places the bishop on a7, where it eyes f2 along the long diagonal and stays active behind the pawn chain. }

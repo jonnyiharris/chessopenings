@@ -1,0 +1,24 @@
+[Event "London System"]
+[Line "Bishop Exchange"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "Black develops the bishop to f5 to stop Bd3, but White offers the trade anyway; after the exchange White has a comfortable queen on d3 and a solid London centre."]
+
+1. d4 { Claims the centre with a queen's pawn and clears the c1 bishop's diagonal so it can develop to f4. }
+1... d5 { Meets the queen's pawn symmetrically, claiming central space and opening a path for the c8 bishop. }
+2. Bf4 {The defining London move: develops the bishop outside the pawn chain before playing e3. The move order matters: if e3 came first, the e-pawn would block the c1-f4 diagonal and the bishop would be trapped inside the pawn chain. | Wrong e2e3: e3 before Bf4 blocks the c1-f4 diagonal; the bishop must develop outside the pawn chain first, otherwise it is boxed in behind e3.}
+2... Nf6 { Develops the knight to f6, controlling e4 and d5 and preparing to castle. }
+3. e3 {Supports d4 and opens the f1 bishop's diagonal, building the London pawn triangle. White builds the triangle with e3 before Nf3 because Black has not played ...Bg4; the next ...Bf5 is met by Bd3 offering a trade rather than a pin.}
+3... Bf5 { Develops the bishop to f5 before locking it in with ...e6, pressuring c2 along the long diagonal. }
+4. Bd3 {Develops the light-squared bishop to d3 and offers a trade of Black's active bishop on f5; if Black declines, White's bishop reaches its ideal diagonal. Bd3 attacks the bishop on f5 along e4-f5 and offers the trade: accepting removes Black's active bishop, while retreating would give White the ideal bishop and a free tempo. | Wrong f1e2: Be2 is too passive: it lets Black keep the active bishop on f5 and play ...e6, whereas Bd3 challenges the bishop immediately and offers a favourable trade.}
+4... Bxd3 {Accepts the bishop trade rather than retreating: on f5 the bishop is attacked by Bd3, and retreating to g6/e6 would give White a free tempo and keep the strong d3 bishop; the exchange removes White's active bishop at the cost of opening the d-file for the queen.}
+5. Qxd3 { Recaptures with the queen, centralizing her on d3 and preparing to castle short. }
+5... e6 { Builds a solid pawn chain and opens the f8 bishop, preparing to castle. }
+6. Nf3 { Develops the g1 knight to f3, supporting d4 and preparing to castle short. }
+6... Bd6 { Develops the f8 bishop to an active square, challenging the bishop on f4 and preparing to castle. }
+7. Bg3 { Retreats the bishop to g3, keeping it safe and active on the diagonal toward d6. }
+7... O-O { Castles into safety, connecting the rooks and completing the kingside development. }
+8. Nbd2 { Develops the b1 knight to d2, supporting e4 and c4 and preparing to move the bishop to d3. }
+8... c5 { Challenges White's central pawn on d4 and gains queenside space, preparing to develop the queenside knight. }
+9. c3 { Supports d4 with the c-pawn, completing the London pawn triangle and keeping the centre stable. }
+9... Nc6 { Develops the b8 knight and attacks d4, joining the c5 pawn in pressuring White's central anchor. }

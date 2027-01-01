@@ -1,0 +1,24 @@
+[Event "Sicilian Defense"]
+[Line "Scheveningen Variation"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "The Scheveningen small centre: ...d6 and ...e6 form a compact, flexible base; White attacks with f4 and g4, while Black seeks counterplay with ...d5, ...b5 or ...Rc8."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. Nf3 { Develops a knight toward the centre and supports a future d4 break, preparing to contest the c-file. }
+2... d6 { Supports c5 and controls e5, preparing ...Nf6 and ...cxd4 without committing the king's bishop yet. }
+3. d4 { Strikes the centre to open lines, offering a pawn exchange that gives White more space and central files. }
+3... cxd4 { Exchanges the c-pawn for White's d-pawn, opening the c-file for the rook and queen and preparing ...Nf6. }
+4. Nxd4 { Recaptures with the knight, centralizing it on d4 and preparing to develop the queenside pieces. }
+4... Nf6 { Develops with tempo on e4, forcing White to defend the central pawn and preparing ...e6. }
+5. Nc3 { Develops the b1 knight and protects e4, completing White's central setup before castling. }
+5... e6 {The Scheveningen move: builds a small pawn centre with ...e6 and ...d6, keeping the position flexible and preparing to develop the bishops. This is the Scheveningen move order: ...e6 first keeps the queen's knight flexible and leaves ...a6/...b5 available; ...a6 immediately (Najdorf) would commit to queenside counterplay and allow different attacks. | Wrong a7a6: ...a6 is the Najdorf move order: it takes b5 away but delays the small centre; ...e6 first keeps the queen's knight flexible and still allows ...a6/...b5 later.}
+6. Be2 { Develops the bishop to e2, preparing to castle short and keeping the central pawns flexible. }
+6... Be7 { Develops the bishop to e7, preparing to castle kingside and keeping the centre flexible. }
+7. O-O { Castles into safety, connecting the rooks and completing White's kingside development. }
+7... O-O { Castles too, completing the kingside development and keeping the centre solid. }
+8. f4 {Gains kingside space, supporting e5 and preparing a central pawn storm; this is the Classical Scheveningen setup. White builds the Classical Scheveningen setup with Be2/O-O before f4: 6.g4 (the Keres Attack) grabs space at once but weakens the kingside and allows ...d5; here the king is safe before the pawns advance. | Wrong g2g4: 6.g4 (the Keres Attack) grabs space at once but weakens the kingside and allows ...d5/...Nc6; Be2/O-O first keeps the king safe before f4 opens lines.}
+8... Nc6 {Develops the b8 knight and increases pressure on d4, contesting White's central knight. Black chooses ...Nc6 rather than ...a6/...b5: developing with tempo on d4 forces White to defend the centre before Black commits the queenside pawns; ...a6 first would allow Be3/Qd2/Rad1 without contesting d4.}
+9. Be3 { Develops the bishop to e3, supporting d4 and preparing Qd2 or Qe1 in the centre. }
+9... Bd7 {Develops the c8 bishop to d7, preparing ...Rc8 and ...Qc7 to pressure the c-file and looking for ...b5 or ...d5 counterplay. Black develops ...Bd7 rather than ...a6/...b5 because the bishop must vacate c8 before ...Rc8; the move order prepares ...Rc8 and ...Qc7, with ...b5/...d5 counterplay to follow.}

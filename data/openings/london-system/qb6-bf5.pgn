@@ -1,0 +1,24 @@
+[Event "London System"]
+[Line "...Qb6 and ...Bf5 Setup"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "Black develops actively with ...c5, ...Qb6 and ...Bf5, pressuring b2, d4 and c2; White keeps the centre solid with c3, Nd2 and Nf3 and castles short."]
+
+1. d4 { Claims the centre with a queen's pawn and clears the c1 bishop's diagonal so it can develop to f4. }
+1... d5 { Meets the queen's pawn symmetrically, claiming central space and opening a path for the c8 bishop. }
+2. Bf4 {The defining London move: develops the bishop outside the pawn chain before playing e3. The move order matters: if e3 came first, the e-pawn would block the c1-f4 diagonal and the bishop would be trapped inside the pawn chain. | Wrong e2e3: e3 before Bf4 blocks the c1-f4 diagonal; the bishop must develop outside the pawn chain first, otherwise it is boxed in behind e3.}
+2... Nf6 { Develops the knight to f6, controlling e4 and d5 and preparing to castle. }
+3. e3 { Supports d4 and opens the f1 bishop's diagonal, building the London pawn triangle. }
+3... c5 { Challenges White's centre with the c-pawn, aiming to exchange on d4 before White can support it. }
+4. c3 {Supports d4 with the c-pawn immediately and completes the London pawn triangle, preparing Nbd2 and Nf3. c3 comes immediately here because ...c5 is already on the board and ...Qb6 will hit b2/d4; in the main ...e6 line White can play Nd2 before c3. The move order puts pawn support before knight development. | Wrong b1d2: Nd2 before c3 allows ...Qb6 and ...cxd4 to hit b2/d4 before the centre is supported; c3 is urgent once ...c5 is on the board.}
+4... Nc6 { Develops the b8 knight and attacks d4, increasing pressure on White's central pawn. }
+5. Nd2 { Develops the b1 knight to d2, supporting e4 and c4 while keeping the c-pawn on c3. }
+5... Qb6 { Places the queen on b6, pressuring b2 along the b-file and forcing White to watch the queenside. }
+6. Ngf3 { Develops the g1 knight to f3, supporting d4 and preparing to castle short. }
+6... Bf5 {Develops the bishop to f5 before ...e6, pressuring c2 along the long diagonal. Black plays ...Bf5 before ...e6 because ...e6 would close the c8 bishop inside the pawn chain; the bishop must leave c8 while the d7-e6 diagonal is still open. This is the opposite order to the ...Bd6 lines, where the f8 bishop comes out first. | Wrong e7e6: ...e6 before ...Bf5 locks the c8 bishop inside the pawn chain; the bishop must leave c8 while the d7-e6 diagonal is still open.}
+7. Bg3 { Retreats the bishop to g3, keeping it safe and active on the diagonal toward d6. }
+7... e6 {Builds a solid pawn chain and opens the f8 bishop, preparing to castle. Now ...e6 is safe because the c8 bishop is already on f5; ...e6 opens the f8 bishop and supports d5, completing the ...c5/...Bf5/...e6/...Bd6 move order.}
+8. Bd3 { Places the bishop on d3, aiming at h7 and offering a trade of Black's bishop on f5. }
+8... Bd6 { Develops the f8 bishop to d6, where it eyes the bishop on g3 along the d6-e5-f4-g3 diagonal and prepares to castle. }
+9. O-O { Castles into safety, connecting the rooks and completing White's setup with the centre secure. }
+9... O-O { Castles too, completing development and leaving both sides to choose their central breaks. }

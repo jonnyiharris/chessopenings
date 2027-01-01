@@ -1,0 +1,22 @@
+[Event "Sicilian Defense"]
+[Line "Smith-Morra Gambit"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "White offers two pawns for rapid development, open c- and d-files, and pressure against f7; White's ideal setup is Nc3, Nf3, Bc4, Qe2, O-O, Rd1 and Rc1, while Black accepts and tries to consolidate or return material to neutralize the initiative."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. d4 { Opens the centre immediately and offers the d-pawn to gain rapid development, setting up the Smith-Morra Gambit. }
+2... cxd4 { Accepts the gambit pawn, gaining material but conceding White open lines and a lead in development. }
+3. c3 { The Smith-Morra Gambit: offers another pawn to deflect the d-pawn and open the c-file for rapid development. }
+3... dxc3 {Accepts the pawn, giving Black material but conceding White open lines and a lead in development. Taking with ...dxc3 rather than declining with 3...Nf6 accepts the gambit: Black gets two extra pawns, but White's knight reaches c3 and the c/d files open for rapid development; declining keeps material level but gives White easy play.}
+4. Nxc3 {Recaptures with the b1 knight, developing it to c3 and preparing Nf3 and Bc4. White recaptures with the b1 knight rather than the d-pawn because it develops a piece toward the centre (c3 controls d5/e4/b5/a4) and keeps the d-pawn free to advance to d4 later.}
+4... Nc6 { Develops the b8 knight and contests d4, preparing ...Nf6 and ...d6. }
+5. Nf3 {Develops the g1 knight to f3, preparing to castle short and controlling the centre. White develops Nf3 before Bc4 so ...d5 cannot hit the bishop with tempo while the knight is still undeveloped; the move order keeps White's pieces coordinated and prepares O-O.}
+5... d6 { Gives the centre a solid base and opens the c8 bishop, preparing ...Nf6 and ...e6. }
+6. Bc4 { Develops the bishop to c4, aiming at f7 and preparing to castle short. }
+6... e6 { Builds a solid pawn chain and opens the f8 bishop, preparing to castle. }
+7. O-O {Castles into safety, connecting the rooks and completing White's kingside development. White castles before Qe2: the king must be safe before the queen goes to e2 and the rooks to the central files; 7.Qe2 first would delay castling and allow ...Be7/...O-O with ...b5-b4 arriving with tempo. | Wrong d1e2: Qe2 before castling delays king safety and lets Black ...Be7/...O-O and ...b5-b4 with tempo; O-O first, then Qe2/Rd1/Rc1, keeps the open files advantage.}
+7... Nf6 { Develops the knight to f6, attacking e4 and preparing to castle kingside. }
+8. Qe2 {Moves the queen to e2, supporting e4 and preparing Rd1 and Rc1 to dominate the open central files in true Smith-Morra style. The queen goes to e2 rather than d2 because the d-file must stay open for the rook from d1, and e2 supports e4 while preparing Rd1/Rc1.}
+8... Be7 { Develops the bishop to e7, preparing to castle and keeping the centre flexible. }

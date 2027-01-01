@@ -1,0 +1,22 @@
+[Event "Italian Game"]
+[Line "Evans Gambit: Accepted"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "White gives up the b-pawn for rapid development and a broad centre; Black accepts the material but must spend time retreating the bishop and catching up in development."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... e5 { Mirrors White's central claim and opens the f8 bishop, refusing to concede the centre. }
+2. Nf3 { Develops a knight toward the centre and immediately attacks the undefended e5 pawn, forcing Black to respond. }
+2... Nc6 { Defends e5 with a developing move and contests d4, sharing the central burden. }
+3. Bc4 { Places the bishop on an active diagonal aimed at f7, Black's weakest square, and clears the way for castling. }
+3... Bc5 { Copies the bishop's active diagonal, targeting f2 and preparing to castle quickly; this is the Giuoco Piano. }
+4. b4 { The Evans Gambit: offers the b-pawn to deflect Black's bishop and gain time for c3 and d4, building a broad centre. }
+4... Bxb4 { Accepts the gambit; Black wins a pawn but must spend time retreating the bishop, giving White tempi for c3 and d4. }
+5. c3 { Attacks the bishop on b4 and prepares d4, using the sacrificed pawn to gain time and build a broad pawn centre. }
+5... Ba5 { Retreats the bishop to a5, where it is safe but temporarily short of squares; White will gain space with d4. }
+6. d4 { Strikes at e5 and claims the centre, forcing Black to resolve the tension and giving White mobile pawns. }
+6... exd4 { Captures the central pawn to avoid losing space and open lines for Black's pieces, though White will recapture with the c-pawn. }
+7. O-O {Castles quickly, activating the rook and tucking the king away before recapturing on d4; development matters more than the pawn. This is the key move-order choice of the Evans: castling before cxd4 gives Black a move for ...d6, but activates the rook and keeps the initiative; recapturing immediately with cxd4 would let Black finish development and blunt the attack. | Wrong c4d3: Bd3 retreats the active bishop from c4 and leaves the c3 pawn pinned along the a5-e1 diagonal; castling first unpins the c-pawn so cxd4 can follow.}
+7... d6 {Solidifies the centre, controls e5, and opens a path for the c8 bishop while accepting that White will regain the pawn. Black chooses ...d6 before retreating the bishop to b6: it supports e5 and prevents d5; the delay lets White regain the pawn but keeps Black's centre safe.}
+8. cxd4 { Recaptures the pawn, restoring material equality and building a broad d4/e4 pawn centre that supports the active pieces. }
+8... Bb6 { Retreats the bishop to b6, where it eyes d4 along the a7-g1 diagonal and keeps pressure on White's central pawn. }

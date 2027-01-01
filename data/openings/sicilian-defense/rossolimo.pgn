@@ -1,0 +1,22 @@
+[Event "Sicilian Defense"]
+[Line "Rossolimo Variation"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "White trades the light-squared bishop for the c6 knight to leave Black with doubled c-pawns; Black gains the bishop pair and open lines, so White must use the d4 break and central control to justify the trade."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. Nf3 { Develops a knight toward the centre and supports a future d4 break, preparing to contest the c-file. }
+2... Nc6 { Develops the knight and defends e5, preparing ...g6 or ...d6. }
+3. Bb5 { The Rossolimo Variation: attacks the c6 knight and prepares to exchange it for the bishop, damaging Black's pawn structure. }
+3... g6 {Prepares to fianchetto the f8 bishop on g7, aiming at White's centre and queenside. Black chooses 3...g6 rather than 3...e6 or 3...d6 to develop the bishop on g7; accepting doubled c-pawns after Bxc6 is the price of active piece play on the long diagonal.}
+4. Bxc6 {Trades the bishop for the knight, doubling Black's c-pawns and damaging the pawn structure before Black can fully develop. Instead of retreating the bishop, White exchanges immediately to inflict doubled c-pawns and play against them; the cost is giving Black the bishop pair. | Wrong b5a4: Retreating keeps the bishop but gives up the chance to double Black's c-pawns immediately; 4.Bxc6 forces the structural concession before Black completes development.}
+4... dxc6 {Recaptures with the d-pawn, leaving doubled c-pawns but opening the d-file for the queen and bishop. Recapturing with the d-pawn rather than the b-pawn keeps the b-pawn at home for ...b6/...Bb7 and opens the d-file for the queen; the trade-off is a slightly looser queenside.}
+5. d3 {Supports e4, opens the c1 bishop's diagonal, and prepares a d4 central break before castling short. White chooses d3 before Nc3/castling because d4 would be met by ...cxd4 and ...Bg7 pressure before White can support it; d3 builds the chain and prepares d4 later.}
+5... Bg7 { Completes the fianchetto, placing the bishop on the long diagonal where it pressures d4 and b2. }
+6. h3 {Gives the king a flight square and prevents ...Ng4 and ...Bg4, preparing Be3. White plays h3 before Nc3/O-O because ...Bg4 or ...Ng4 are annoying with the king uncastled; the tempo spent on h3 removes both ideas, though it does not develop a piece. | Wrong b1c3: Nc3 before h3 allows ...Bg4, pinning the f3 knight to the queen and making White spend a tempo on h3 anyway; h3 first prevents the pin.}
+6... Nf6 { Develops the knight to f6, attacking e4 and preparing to castle kingside. }
+7. Nc3 { Develops the b1 knight and defends e4, completing White's central setup. }
+7... O-O { Castles into safety, connecting the rooks and completing Black's kingside development. }
+8. Be3 {Develops the bishop to e3, supporting d4 and preparing Qd2. Be3 is preferred to Bg5: with Black's bishop on g7, a bishop on g5 would be hit by ...h6/...Nh5 and serves less; on e3 it supports d4 and prepares Qd2.}
+8... b6 { Prepares ...Bb7, developing the bishop to the long diagonal while keeping the centre flexible. }

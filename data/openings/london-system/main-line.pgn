@@ -1,0 +1,24 @@
+[Event "London System"]
+[Line "London System: Main Line"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "The classical London setup against ...d5: White builds the d4/e3/c3 pawn triangle, controls e5 and looks for a central e4 break or kingside play; Black develops ...Bd6, ...O-O and ...c5/...Qc7 against d4."]
+
+1. d4 { Claims the centre with a queen's pawn and clears the c1 bishop's diagonal so it can develop to f4. }
+1... d5 { Meets the queen's pawn symmetrically, claiming central space and opening a path for the c8 bishop. }
+2. Bf4 {The defining London move: develops the dark-squared bishop outside the pawn chain before playing e3, so it is not blocked by its own pawns. The move order matters: e3 first would block the c1-f4 diagonal, so Bf4 must precede e3. | Wrong e2e3: e3 before Bf4 blocks the c1-f4 diagonal; the bishop must develop outside the pawn chain first, otherwise it is boxed in behind e3.}
+2... Nf6 { Develops the king's knight with pressure on e4 and d5, preparing to castle and contest the centre. }
+3. e3 { Supports d4 and opens the f1 bishop's diagonal, completing the ideal London pawn triangle d4-e3-c3 before developing the other pieces. }
+3... e6 { Builds a solid pawn chain for Black and opens the f8 bishop, preparing to develop the kingside and castle. }
+4. Nd2 {Develops the b1 knight to d2, where it supports the e4 and c4 squares while keeping the c-pawn free to advance to c3. Nd2 before Ngf3 is deliberate: the b1 knight needs d2 to support c4/e4, while g1-f3 can wait until after ...Bd6 and ...c5; playing Ngf3 first would leave the b1 knight short of a good square. | Wrong g1f3: Ngf3 first leaves the b1 knight short of a good square; Nd2 first gives it the c4/e4 support role while the g1 knight waits until Black commits ...Bd6.}
+4... Bd6 { Develops the f8 bishop to an active square and challenges the bishop on f4, forcing White to decide whether to trade or retreat. }
+5. Bg3 { Retreats the bishop to g3, where it stays active on the b8-h2 diagonal and eyes d6, maintaining the London bishop's pressure. }
+5... O-O { Castles quickly, placing the king on g8 and connecting the rooks while leaving the pawn structure flexible. }
+6. Ngf3 { Develops the g1 knight to f3, supporting d4 and preparing to castle short. }
+6... c5 { Challenges the d4 pawn and gains queenside space, aiming to exchange White's central anchor before it can advance. }
+7. c3 {Reinforces d4 with the c-pawn, completing the London pawn triangle and keeping the centre stable before castling. c3 is played only after ...c5 appears: it supports d4 exactly when Black challenges it; in the early ...c5 line c3 had to come before Nd2, whereas here Black delayed ...c5 so White could develop Nd2/Ngf3 first. | Wrong f1d3: Bd3 before c3 lets ...cxd4 or ...Qb6 hit d4 before the c-pawn supports it; c3 secures the central anchor first, and the bishop can develop afterwards.}
+7... Nc6 { Develops the b8 knight and increases pressure on d4, joining the c5 pawn in attacking White's central anchor. }
+8. Bd3 { Places the light-squared bishop on the active b1-h7 diagonal, aiming at h7 and clearing the back rank for castling. }
+8... Bd7 { Develops the c8 bishop to d7, connecting the rooks and preparing ...Rac8 to pressure the c-file. }
+9. O-O { Castles to safety, connects the rooks, and completes White's compact setup with the king protected and the centre secure. }
+9... Qc7 { Places the queen on c7 behind the c-file, defending the knight on c6 and preparing ...Rac8 to increase pressure. }

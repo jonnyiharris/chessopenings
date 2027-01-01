@@ -1,0 +1,24 @@
+[Event "Sicilian Defense"]
+[Line "Taimanov Variation"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "Black develops the queen early with ...Qc7, expands with ...a6/...b5 and fianchettoes the c8 bishop; White castles long and attacks with f3/g4, while Black aims for ...Be7, ...Bb4 and a timely ...d5."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. Nf3 { Develops a knight toward the centre and supports a future d4 break, preparing to contest the c-file. }
+2... e6 { The Taimanov move: builds a solid pawn chain with ...e6 and ...d6, keeping the c8 bishop's diagonal open for ...Bb7. }
+3. d4 { Strikes the centre to open lines, offering a pawn exchange that gives White more space and central files. }
+3... cxd4 { Exchanges the c-pawn for White's d-pawn, opening the c-file for the rook and queen and preparing ...Nc6. }
+4. Nxd4 { Recaptures with the knight, centralizing it on d4 and preparing to develop the queenside pieces. }
+4... Nc6 { Develops the b8 knight and contests d4, sharing the central burden. }
+5. Nc3 { Develops the last knight and defends e4, completing White's open Sicilian setup. }
+5... Qc7 {Develops the queen to c7, controlling the c-file and preparing ...a6 and ...Nf6 without blocking the bishop. Black chooses 5...Qc7 before ...Nf6/...a6 to develop the queen on the c-file and keep the bishop's diagonal open for ...Bb7; the trade-off is that ...Nf6 is delayed and White can castle long first.}
+6. Be3 {Develops the bishop to e3, supporting d4 and preparing Qd2 and O-O-O. White develops Be3 before Qd2/O-O-O, supporting d4 and preparing Qd2; compared with Be2 it is more active, but Black's ...Ng4 can hit the bishop later, which is why f3 follows.}
+6... a6 { Takes b5 away from White's pieces and prepares ...b5, beginning queenside expansion. }
+7. Qd2 {Develops the queen to d2, preparing queenside castling and supporting the centre. Qd2 before O-O-O keeps the queen supporting d4 and leaves open the option of a quick f3/g4 setup; castling first is also possible, but the queen move develops before Black's ...b5-b4 counterplay begins.}
+7... Nf6 { Develops the knight to f6, attacking e4 and preparing to castle kingside. }
+8. O-O-O {Castles queenside, activating the rook on d1 and preparing a kingside attack. White castles long now before f3/g4 because Black's ...b5-b4 is coming; if White plays f3 first, ...b4 drives the c3 knight and opens lines against the king still in the centre; castling first turns it into a race.}
+8... b5 {Gains queenside space and prepares ...Bb7, beginning counterplay against White's queenside castling. Black must play ...b5 before ...Bb7 because the b7 pawn occupies the bishop's diagonal; ...b5 both gains space and clears b7 for the fianchetto. | Wrong f8e7: ...Be7 develops and prepares castling, but leaves the b7 pawn blocking the c8 bishop; ...b5 first clears b7 for ...Bb7 while gaining queenside space with tempo.}
+9. f3 { Supports e4 and prepares g4, building the English Attack setup against the Taimanov. }
+9... Bb7 {Develops the bishop to b7, completing the fianchetto and pressuring e4 along the long diagonal. Now ...Bb7 develops on the long diagonal only after ...b5 has cleared b7; the move order pressures e4 immediately and supports ...b4/...d5 ideas; ...Bb7 first would be impossible.}

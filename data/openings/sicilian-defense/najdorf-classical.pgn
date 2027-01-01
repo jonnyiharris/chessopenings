@@ -1,0 +1,24 @@
+[Event "Sicilian Defense"]
+[Line "Najdorf: Classical Variation"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "The sharp Classical Najdorf: White pins the f6 knight and threatens Bxf6 to double Black's f-pawns, then attacks with f4, Qf3 and O-O-O; Black breaks the pin with ...Be7 and seeks ...b5 counterplay."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. Nf3 { Develops a knight toward the centre and supports a future d4 break, preparing to contest the c-file. }
+2... d6 { Supports c5 and controls e5, preparing ...Nf6 and ...cxd4 without committing the king's bishop yet. }
+3. d4 { Strikes the centre to open lines, offering a pawn exchange that gives White more space and central files. }
+3... cxd4 { Exchanges the c-pawn for White's d-pawn, opening the c-file for the rook and queen and preparing ...Nf6. }
+4. Nxd4 { Recaptures with the knight, centralizing it on d4 and preparing to develop the queenside pieces. }
+4... Nf6 { Develops with tempo on e4, forcing White to defend the central pawn and preparing ...a6 or ...e5. }
+5. Nc3 { Develops the b1 knight and protects e4, completing White's central setup before castling. }
+5... a6 { The Najdorf move: takes b5 away from pieces, prepares ...e5, and keeps queenside counterplay flexible. }
+6. Bg5 {Pins the f6 knight to the queen on d8 and threatens Bxf6, doubling Black's f-pawns; this is the sharpest Classical Najdorf line. Choosing 6.Bg5 over 6.Be3 enters the sharp Classical Najdorf and forces Black to handle the pin at once; 6.Be3 would allow Black the ...e5/...Be6 English Attack setup. | Wrong c1e3: 6.Be3 enters the English Attack: Black replies ...e5/...Be6 and gets play against d4; 6.Bg5 forces the Classical pin immediately and makes Black answer it.}
+6... e6 {Builds a solid central pawn chain and prepares ...Be7, accepting the pin on f6 while planning to develop the bishop. Black must play ...e6 before ...Be7 because the e-pawn initially blocks the f8 bishop's route to e7; ...e6 both opens the bishop and forms the small centre, accepting the pin temporarily.}
+7. f4 { Gains kingside space, supports a future e5 pawn push, and prepares Qf3 to pressure the centre. }
+7... Be7 {Interposes on e7 to break the pin, develops the bishop, and prepares to castle kingside. Black unpins with ...Be7 only after ...e6 has cleared e7; ...Be7 interposes to break the pin and prepares castling, while f4 has gained White space.}
+8. Qf3 { Centralizes the queen on f3, supporting the kingside pawns and preparing to castle queenside. }
+8... Qc7 { Places the queen on c7 behind the c-file, preparing ...b5 and keeping the king flexible. }
+9. O-O-O {Castles queenside, placing the rook on d1 on the d-file and preparing a kingside pawn storm with g4. White castles long before pushing g4 because opening the kingside while the king is still in the centre invites ...b5-b4 with tempo; castling first turns the attack into a race.}
+9... Nbd7 { Develops the b8 knight to d7, supporting ...b5 and preparing to complete development. }

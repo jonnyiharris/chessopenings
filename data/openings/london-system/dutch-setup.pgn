@@ -1,0 +1,20 @@
+[Event "London System"]
+[Line "Dutch Setup"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "The Dutch Defense met by the London: the pawn structure resembles a Stonewall Dutch with colours reversed; White builds the d4/e3/c3 setup and prepares to meet ...e5."]
+
+1. d4 { Claims the centre with a queen's pawn and clears the c1 bishop's diagonal so it can develop to f4. }
+1... f5 {The Dutch Defense: grabs kingside space and prepares ...Nf6, ...e6, and ...O-O with a flexible pawn shield. Choosing ...f5 over the symmetrical ...d5 gives the game a different character: Black gains kingside space and avoids the standard London triangle, at the cost of loosening the kingside and conceding White free rein to build the d4/e3/c3 triangle.}
+2. Bf4 {Develops the bishop outside the pawn chain before e3, the London response to the Dutch setup. The move order matters: if e3 came first, the e-pawn would block the c1-f4 diagonal and the bishop would be trapped inside the pawn chain. | Wrong e2e3: e3 before Bf4 blocks the c1-f4 diagonal; the bishop must develop outside the pawn chain first, otherwise it is boxed in behind e3.}
+2... Nf6 { Develops the knight to f6, controlling e4 and d5 and preparing to castle. }
+3. e3 { Supports d4 and opens the f1 bishop's diagonal, building the London pawn triangle. }
+3... e6 { Builds a solid pawn chain and opens the f8 bishop, preparing to castle and develop the kingside. }
+4. Nf3 { Develops the g1 knight to f3, supporting d4 and preparing to castle short. }
+4... Be7 { Develops the f8 bishop to e7, preparing to castle and keeping the centre flexible. }
+5. Bd3 { Develops the light-squared bishop to d3, aiming at h7 and clearing the back rank for castling. }
+5... O-O { Castles into safety, connecting the rooks and completing the kingside development. }
+6. Nbd2 {Develops the b1 knight to d2, supporting e4 and c4 while keeping the bishop's diagonal open. White develops Nbd2 before c3 here because Black has spent time on ...Be7/...O-O/...d6 and has not played ...c5; the knight supports e4/c4 first, and c3 can wait until Black commits to ...e5.}
+6... d6 { Gives the centre a solid foundation and connects the pawns, preparing ...e5 and ...Nbd7. }
+7. c3 {Supports d4 with the c-pawn, completing the London pawn triangle and keeping the centre stable. c3 is delayed until after ...d6: with ...Be7/...O-O already placed, Black's ...e5 break is coming, so White supports d4 now; in ...c5 lines c3 had to come much earlier.}
+7... Qe8 { Moves the queen to e8 behind the e-pawn, preparing to challenge the centre with ...e5. }

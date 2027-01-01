@@ -1,0 +1,22 @@
+[Event "Italian Game"]
+[Line "Evans Gambit: Declined"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "Black keeps the extra pawn off the board but concedes White a free hand to build the centre; White can expand with a4/b5 or choose a slower c3/Nbd2/d3 setup."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... e5 { Mirrors White's central claim and opens the f8 bishop, refusing to concede the centre. }
+2. Nf3 { Develops a knight toward the centre and immediately attacks the undefended e5 pawn, forcing Black to respond. }
+2... Nc6 { Defends e5 with a developing move and contests d4, sharing the central burden. }
+3. Bc4 { Places the bishop on an active diagonal aimed at f7, Black's weakest square, and clears the way for castling. }
+3... Bc5 { Copies the bishop's active diagonal, targeting f2 and preparing to castle quickly; this is the Giuoco Piano. }
+4. b4 { Offers the b-pawn to deflect the bishop and gain time for c3 and d4, the idea behind the Evans Gambit. }
+4... Bb6 {Declines the gambit by retreating to b6, keeping the bishop active and avoiding the tempi White would gain from chasing it. Declining (rather than 4...Bxb4) keeps material level and avoids White's open lines, but concedes space: White gets b4/a4-b5 ideas while Black accepts a passive bishop on b6. | Wrong c5b4: 4...Bxb4 accepts the gambit: Black wins a pawn but spends time retreating the bishop and gives White c3/d4 with tempo, exactly the attack the Evans is designed for.}
+5. a4 { Gains space with a4, supporting a future b5 and limiting Black's queenside expansion. }
+5... a6 { Stops b5 by guarding it with the a-pawn and secures the queenside before developing the kingside. }
+6. Bb2 { Develops the bishop to b2, where it eyes e5 and the long diagonal toward g7, increasing pressure on Black's centre. }
+6... Nf6 { Develops the knight and attacks e4, forcing White to defend the central pawn and preparing to castle. }
+7. c3 {Reinforces the centre, prepares d4, and keeps the option of a slow build-up with Nbd2 and Re1. The slow order c3/Nbd2/Re1 is chosen because Black has not exchanged on b4: with no open centre, White builds support before d4 instead of sacrificing a second pawn as in the Accepted line.}
+7... d6 { Protects e5 and opens the c8 bishop, completing a compact setup before castling. }
+8. O-O { Castles, activating the rook and safeguarding the king before the central pawns advance. }
+8... O-O { Castles too, completing development and preparing ...Re8 or ...a5 in a balanced position. }

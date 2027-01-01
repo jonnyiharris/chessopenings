@@ -1,0 +1,24 @@
+[Event "London System"]
+[Line "Main Line with ...Re8"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "Black centralizes the f-rook on e8 and prepares ...e5, while ...c5 and ...Qb6 pressure d4 and b2; White develops naturally and castles short."]
+
+1. d4 { Claims the centre with a queen's pawn and clears the c1 bishop's diagonal so it can develop to f4. }
+1... d5 { Meets the queen's pawn symmetrically, claiming central space and opening a path for the c8 bishop. }
+2. Bf4 {The defining London move: develops the bishop outside the pawn chain before playing e3. The move order matters: if e3 came first, the e-pawn would block the c1-f4 diagonal and the bishop would be trapped inside the pawn chain. | Wrong e2e3: e3 before Bf4 blocks the c1-f4 diagonal; the bishop must develop outside the pawn chain first, otherwise it is boxed in behind e3.}
+2... Nf6 { Develops the knight to f6, controlling e4 and d5 and preparing to castle. }
+3. e3 { Supports d4 and opens the f1 bishop's diagonal, building the London pawn triangle. }
+3... e6 { Builds a solid pawn chain and opens the f8 bishop, preparing to castle. }
+4. Nd2 {Develops the b1 knight to d2, supporting e4 and c4 while keeping the bishop's diagonal open. Nd2 before Nf3 is the standard London move order here: the b1 knight needs d2 for c4/e4 support, while the g1 knight waits until Black commits ...Bd6; the delay keeps White flexible against ...c5. | Wrong g1f3: Ngf3 first leaves the b1 knight short of a good square; Nd2 first gives it the c4/e4 support role while the g1 knight waits until Black commits ...Bd6.}
+4... Bd6 { Develops the f8 bishop to an active square and challenges the bishop on f4, forcing White to retreat. }
+5. Bg3 { Retreats the bishop to g3, keeping it active on the b8-h2 diagonal and maintaining pressure on d6. }
+5... O-O { Castles into safety, connecting the rooks and clearing the way for ...Re8. }
+6. Ngf3 { Develops the g1 knight to f3, supporting d4 and preparing to castle short. }
+6... Re8 {Moves the rook to e8 behind the e-pawn, preparing ...e5 to challenge White's centre. Black plays ...Re8 before ...c5/...Qb6 so the rook supports the ...e5 break while the c-pawn stays free to choose ...c5 or ...c6; Black waits for White to commit Bd3/c3 before deciding.}
+7. Bd3 { Develops the bishop to d3, aiming at h7 and preparing to castle short. }
+7... Nbd7 { Develops the b8 knight to d7, supporting ...e5 and preparing ...c5. }
+8. c3 { Supports d4 with the c-pawn, completing the London pawn triangle and keeping the centre stable. }
+8... c5 { Challenges White's central anchor with the c-pawn and opens the c-file for Black's heavy pieces. }
+9. O-O { Castles into safety, connecting the rooks and completing White's setup before the central tension is resolved. }
+9... Qb6 { Places the queen on b6, pressuring b2 along the b-file and adding a queenside threat to the centre. }

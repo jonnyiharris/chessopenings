@@ -1,0 +1,28 @@
+[Event "Italian Game"]
+[Line "Giuoco Piano: Main Line"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "The classical quiet game: both sides develop naturally before the central tension is resolved; White gains a space advantage after the bishop trade, while Black seeks counterplay against d4 with ...d5 and ...Nce7."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... e5 { Mirrors White's central claim and opens the f8 bishop, refusing to concede the centre. }
+2. Nf3 { Develops a knight toward the centre and immediately attacks the undefended e5 pawn, forcing Black to respond. }
+2... Nc6 { Defends e5 with a developing move and contests d4, sharing the central burden. }
+3. Bc4 { Places the bishop on an active diagonal aimed at f7, Black's weakest square, and clears the way for castling. }
+3... Bc5 { Copies the bishop's active diagonal, targeting f2 and preparing to castle quickly; this is the Giuoco Piano. }
+4. c3 {Supports a future d4 advance, creates a broad pawn centre, and gives the bishop a retreat square on c2. c3 before d4 is the move-order commitment that makes this the main Giuoco Piano: White supports d4 immediately and accepts ...Nf6/...d5 counterplay, whereas 7.d3 lines keep the c-pawn free and stay closed longer. | Wrong d2d3: 7.d3 keeps the centre closed and heads for the Pianissimo; it gives Black time for ...Nf6/...d5 and forgoes the immediate c3-d4 space grab that defines the main Giuoco Piano.}
+4... Nf6 { Develops the last minor piece and attacks e4, forcing White to resolve the central tension. }
+5. d4 { Strikes at the centre while the bishop on c5 is loose; the pawn break opens lines for White's pieces. }
+5... exd4 { Captures the central pawn to avoid losing space, accepting that White will recapture and gain a central majority. }
+6. cxd4 { Restores the pawn to d4, building a two-pawn centre and opening the c-file for the rook and queen. }
+6... Bb4+ { Checks on the a5-e1 diagonal and forces White to block, gaining a tempo while pressuring d4. }
+7. Bd2 { Blocks the check while developing the bishop toward a useful diagonal and keeping the centre intact. }
+7... Bxd2+ { Trades the bishop to remove a defender of d4, though it costs time and gives White a free hand in the centre. }
+8. Nbxd2 {Recaptures with the b1 knight so the f3 knight stays active; White keeps a space advantage and mobile central pawn. Recapturing with the b1 knight keeps the f3 knight central; the trade-off is a less active d2 knight that needs rerouting, but the d4 pawn stays supported.}
+8... d5 {Strikes back in the centre before White can consolidate, challenging the d4 pawn and opening lines for the pieces. Black breaks with ...d5 before finishing development to challenge d4 at once; waiting with ...c6 would let White consolidate the central majority, so Black forces a trade that leaves White with an isolated d-pawn while Black gets active piece play.}
+9. exd5 { Captures Black's central pawn and fixes a cramping pawn on d5; Black must deal with it immediately. }
+9... Nxd5 { Recaptures with the knight, placing it actively on d5 and blockading White's d4 pawn; White will harass it. }
+10. Qb3 { Targets the knight on d5 and eyes b7, forcing Black to defend the centre and choose a retreat square. }
+10... Nce7 { Moves the attacked c6 knight to e7, where it supports d5 and clears c6 for the c-pawn. }
+11. O-O { Castles into safety, connects the rooks, and prepares Rfe1 to pressure the e-file. }
+11... O-O { Castles too, completing development and preparing ...c6 to challenge the advanced d5 pawn. }

@@ -1,0 +1,24 @@
+[Event "Italian Game"]
+[Line "Giuoco Pianissimo"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "A very quiet Italian: both sides castle short and wait for the right central break; White's long-term plan is c3-d4-e4 or a knight manoeuvre with Nbd2-f1-g3, while Black develops with ...Ba7 and ...Ne7."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... e5 { Mirrors White's central claim and opens the f8 bishop, refusing to concede the centre. }
+2. Nf3 { Develops a knight toward the centre and immediately attacks the undefended e5 pawn, forcing Black to respond. }
+2... Nc6 { Defends e5 with a developing move and contests d4, sharing the central burden. }
+3. Bc4 { Places the bishop on an active diagonal aimed at f7, Black's weakest square, and clears the way for castling. }
+3... Bc5 { Copies the bishop's active diagonal, targeting f2 and preparing to castle quickly; this is the Giuoco Piano. }
+4. d3 { Supports e4 and keeps the centre flexible; White delays d4, aiming for a later c3-d4 advance to build a broad centre. }
+4... Nf6 { Develops the knight and attacks e4, forcing White to defend or advance the pawn. }
+5. c3 {Builds a compact pawn chain on d3-c3/e4, supporting a future d4 while keeping the centre solid. The move order d3 then c3 keeps the centre closed and avoids the 7.c3-d4 Giuoco Piano: White gets a broad but slow setup and lets Black play ...Ba7/...Ne7, trading space for safety. | Wrong b1c3: Nc3 develops a piece but lets Black play ...d5 at once; c3 first builds the d3-c3/e4 chain and makes the centre harder to crack.}
+5... d6 { Gives Black a solid central base and opens the c8 bishop, preparing to castle. }
+6. O-O { Castles into safety, connecting the rooks and completing the kingside development before deciding on a plan. }
+6... O-O { Castles as well, matching White's king safety and leaving both sides to choose their central breaks. }
+7. Nbd2 {Develops the b1 knight to d2, supporting e4 and c4 while keeping the f3 knight to support d4; it can later reroute to f1-g3. Nbd2 rather than Nc3 is forced by the pawn on c3: the b1 knight must use d2, while the f3 knight stays to support d4 before the d2 knight reroutes to f1-g3.}
+7... a6 { Gives the bishop a retreat on a7 and takes b5 away from White's pieces, preparing ...b5. }
+8. Re1 {Moves the rook to the e-file behind the pawn on e4, supporting a future central break and activating the heavy piece. Re1 comes before the Nf1-g3 reroute: the rook supports e4 and prepares a central break, while rushing Nf1 would leave the e-file unoccupied and allow ...d5 before White is ready.}
+8... Ba7 { Retreats the bishop to a7, where it eyes f2 along the a7-g1 diagonal and stays out of the way of the pawns. }
+9. Nf1 {Reroutes the d2 knight to f1, where it supports e3 and h2 and prepares Ng3 while keeping the centre flexible. This slow Nbd2-f1-g3 manoeuvre is the point of the Pianissimo move order: White improves the knight instead of forcing d4, because opening the centre early would favour Black's bishops after ...Ba7/...Ne7.}
+9... Ne7 { Repositions the knight to e7, clearing c6 for the c-pawn and preparing ...Ng6 or ...d5 in the centre. }

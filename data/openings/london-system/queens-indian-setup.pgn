@@ -1,0 +1,22 @@
+[Event "London System"]
+[Line "Queen's Indian Setup"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "Black fianchettoes on b7 and keeps the centre flexible with ...Be7, ...O-O, ...d6 and ...Nbd7; White builds Bd3/Nbd2/c3, castles short and keeps the London pawn triangle intact."]
+
+1. d4 { Claims the centre with a queen's pawn and clears the c1 bishop's diagonal so it can develop to f4. }
+1... Nf6 { Develops the knight to f6, controlling e4 and d5 while preparing to fianchetto a bishop. }
+2. Bf4 {Develops the bishop to f4 before locking it in with e3, the signature London System move that puts the bishop outside the pawn chain. The move order matters: if e3 came first, the e-pawn would block the c1-f4 diagonal and the bishop would be trapped inside the pawn chain. | Wrong e2e3: e3 before Bf4 blocks the c1-f4 diagonal; the bishop must develop outside the pawn chain first, otherwise it is boxed in behind e3.}
+2... e6 { Builds a solid centre and opens the f8 bishop, preparing to develop the kingside before castling. }
+3. e3 { Supports d4 and opens the f1 bishop's diagonal, building the compact London pawn triangle before deciding where the bishop belongs. }
+3... b6 { Prepares to fianchetto the c8 bishop on b7, aiming it along the long diagonal at White's centre. }
+4. Nf3 { Develops the g1 knight to f3, supporting d4 and preparing to castle short. }
+4... Bb7 { Completes the queenside fianchetto, placing the bishop on b7 where it eyes e4 and d5 along the long diagonal. }
+5. Bd3 { Develops the light-squared bishop to d3, aiming at h7 and clearing the back rank for castling. }
+5... Be7 { Develops the f8 bishop to e7, preparing to castle and keeping the centre flexible. }
+6. Nbd2 { Develops the b1 knight to d2, supporting e4 and c4 while keeping the bishop's diagonal open. }
+6... O-O { Castles into safety, connecting the rooks and completing the kingside development. }
+7. O-O { Castles too, connecting White's rooks and placing the king safely before choosing the central plan. }
+7... d6 { Gives the centre a solid foundation and connects the pawns, preparing ...Nbd7 and ...c5. }
+8. c3 {Supports d4 with the c-pawn, completing the London pawn triangle; White can later choose between c4 expansion and a central e4 break. White delays c3 until after ...d6 and ...Nbd7: with Black not playing ...c5 or ...d5, there is no immediate hit on d4, so White develops Nf3/Bd3/Nbd2 first and only then completes the triangle. In the main ...d5 lines c3 comes earlier because ...c5/...Qb6 pressure d4 at once. | Wrong c2c4: c4 expands too early: it leaves d4 without the c-pawn's support and gives Black ...c5 or ...e5 as a break; c3 completes the triangle and can be followed by c4 later.}
+8... Nbd7 { Develops the b8 knight to d7, supporting ...e5 and preparing ...c5 to challenge d4. }

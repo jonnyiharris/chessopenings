@@ -1,0 +1,26 @@
+[Event "Sicilian Defense"]
+[Line "Classical: Richter-Rauzer"]
+[LearnerColor "black"]
+[Source "Curated from public opening guides"]
+[Description "White castles long and attacks with f4 against the Richter-Rauzer; Black trades knights on d4 and looks for queenside counterplay with ...b5 and ...Bb7."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... c5 { The Sicilian: Black exchanges a wing pawn for a centre pawn, gaining a half-open c-file and unbalanced play. }
+2. Nf3 { Develops a knight toward the centre and supports a future d4 break, preparing to contest the c-file. }
+2... Nc6 { Develops the knight to its natural square and defends e5, preparing ...Nf6 and ...d6 against d4. }
+3. d4 { Strikes the centre to open lines, offering a pawn exchange that gives White more space and central files. }
+3... cxd4 { Exchanges the c-pawn for White's d-pawn, opening the c-file for the rook and queen and preparing ...Nf6. }
+4. Nxd4 { Recaptures with the knight, centralizing it on d4 and preparing to develop the queenside pieces. }
+4... Nf6 { Develops with tempo on e4, forcing White to defend the central pawn and preparing ...d6. }
+5. Nc3 { Develops the b1 knight and protects e4, completing White's central setup before castling. }
+5... d6 { Supports e5 and controls c5, preparing ...e6 and ...Be7 against White's central knight. }
+6. Bg5 {Develops the bishop with a pin on the f6 knight to the queen on d8, preparing Qd2 and queenside castling. Instead of the classical 6.Be2 or 6.Be3, White chooses the Richter-Rauzer pin 6.Bg5: it commits to queenside castling and f4, is sharper, but lets ...e6 hit the bishop and ...Be7 break the pin. | Wrong c1e3: 6.Be3 heads for the quieter English/Classical setup and lets Black develop with ...e6/...Be7 and ...Ng4 ideas; 6.Bg5 pins immediately and forces the sharp Richter-Rauzer reply.}
+6... e6 { Builds a solid central pawn chain and prepares ...Be7, challenging White's central setup. }
+7. Qd2 { Develops the queen to d2, supporting the bishop pin and preparing O-O-O with the rook on d1. }
+7... Be7 { Develops the bishop to e7, breaking the pin and preparing to castle kingside. }
+8. O-O-O {Castles queenside, placing the rook on d1 and preparing f4 to gain space in the centre. White castles long before f4: the king must be safe and the rook on d1 active before opening the centre; playing f4 first would allow ...Nxd4/...Be6 with tempo while the king is still on e1.}
+8... O-O { Castles into safety, completing the kingside development and preparing ...Nxd4. }
+9. f4 { Gains space on the kingside, supporting a future e5 advance and pressuring Black's centre. }
+9... Nxd4 {Trades the c6 knight for the knight on d4, removing White's central piece and easing the pressure on e6. Black exchanges on d4 before ...b5: the trade removes White's central knight and avoids leaving c6 as a target when the queenside pawns advance; White recaptures with the queen but Black gets a free move to start ...b5 counterplay.}
+10. Qxd4 { Recaptures with the queen, maintaining a central post and eyeing the kingside. }
+10... b5 {Gains queenside space and prepares ...Bb7, beginning counterplay against White's castled king. Black pushes ...b5 right after the trade because there is no White knight on d4 to jump to b5/c6; ...b5 gains space and prepares ...Bb7, while delaying would let White stabilize the centre.}

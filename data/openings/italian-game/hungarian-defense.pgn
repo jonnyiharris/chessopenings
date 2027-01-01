@@ -1,0 +1,22 @@
+[Event "Italian Game"]
+[Line "Hungarian Defense"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "Black sidesteps Two Knights theory with a solid, modest setup; White takes the centre with d4 and can expand with a4/b4 or retreat the bishop to b3/c2 in Ruy Lopez style."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... e5 { Mirrors White's central claim and opens the f8 bishop, refusing to concede the centre. }
+2. Nf3 { Develops a knight toward the centre and immediately attacks the undefended e5 pawn, forcing Black to respond. }
+2... Nc6 { Defends e5 with a developing move and contests d4, sharing the central burden. }
+3. Bc4 { Places the bishop on an active diagonal aimed at f7, Black's weakest square, and clears the way for castling. }
+3... Be7 {The Hungarian Defense: develops the bishop modestly to e7, preparing to castle and avoiding the symmetry of ...Bc5. Choosing 3...Be7 over 3...Bc5 sidesteps the Giuoco Piano and Evans move orders; Black concedes part of the bishop's active diagonal and some space, but gets a solid setup and easy ...Nf6/...O-O development. | Wrong f8c5: 3...Bc5 enters the Giuoco Piano and allows White c3/d4 with tempo; the Hungarian 3...Be7 sidesteps that theory and swaps the bishop's activity for a solid, low-risk setup.}
+4. d4 {Strikes the centre and attacks e5, forcing Black to decide how to meet the central tension. White takes the centre at once because Black's bishop on e7 does not pressure d4; in the Italian ...Bc5 lines, d4 would allow ...Bb4+ or ...exd4 with tempo, so the move order differs.}
+4... exd4 { Captures the pawn to avoid losing space, allowing White to recapture with the knight but gaining time to develop. }
+5. Nxd4 { Recaptures with the knight, centralizing it on d4 and preparing to develop the queenside. }
+5... Nf6 { Develops the knight with tempo on e4, forcing White to defend the central pawn. }
+6. Nc3 { Develops the b1 knight and defends e4, completing White's central setup. }
+6... O-O { Castles into safety, connecting the rooks and preparing ...d6 or ...Re8 against White's centre. }
+7. O-O { Castles, placing the king on g1 and connecting the rooks before developing the bishop. }
+7... d6 { Gives the centre a solid foundation and opens the c8 bishop, preparing to develop the queenside. }
+8. Be3 {Develops the bishop to e3, reinforcing d4 and preparing Qd2 and Rfe1. White chooses Be3 over Bg5: the bishop on e3 supports d4 and prepares Qd2/Rfe1, while a pin on g5 would not hit the bishop on e7 and would allow ...h6 with tempo.}
+8... a6 { Takes b5 away from White's pieces and prepares ...b5, gaining queenside space in the Hungarian setup. }

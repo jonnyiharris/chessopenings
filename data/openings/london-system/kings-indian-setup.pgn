@@ -1,0 +1,26 @@
+[Event "London System"]
+[Line "London System: King's Indian Setup"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "The London against a kingside fianchetto: White chooses the conservative e3 setup and both sides castle short; Black plays ...c5 and ...b6/...Bb7 against d4, while White plans Nbd2, c3 and an e4 break."]
+
+1. d4 { Claims the centre with a queen's pawn and clears the c1 bishop's diagonal so it can develop to f4. }
+1... Nf6 { Develops the knight to f6, controlling e4 and d5 and preparing to meet the London with ...g6 and a kingside fianchetto. }
+2. Bf4 {Develops the bishop to f4 before locking it in with e3, the signature London System move that puts the bishop outside the pawn chain. The move order matters: if e3 came first, the e-pawn would block the c1-f4 diagonal and the bishop would be trapped inside the pawn chain. | Wrong e2e3: e3 before Bf4 blocks the c1-f4 diagonal; the bishop must develop outside the pawn chain first, otherwise it is boxed in behind e3.}
+2... g6 { Prepares to fianchetto the f8 bishop on g7, aiming it along the long diagonal at White's queenside and centre. }
+3. Nf3 {Develops the g1 knight to f3, supporting d4 and preparing to castle short. With Black committed to ...g6 and ...Bg7, White develops Nf3 before e3: there is no ...Bg4 pin or ...d5 pressure, so the knight can go out first; in the main ...d5 line e3 comes first to support d4 and make ...Bg4 answerable by Be2. | Wrong c2c4: 3.c4 grabs space but abandons the London triangle: Black can develop ...Bg7/...O-O and hit d4 with ...c5; Nf3 first keeps the centre flexible.}
+3... Bg7 { Completes the fianchetto and prepares to castle, giving Black a flexible King's Indian setup against the London. }
+4. e3 { Supports d4 and opens the f1 bishop's diagonal, building the compact London pawn triangle before deciding where the bishop belongs. }
+4... d6 { Gives the centre a solid foundation and supports ...e5, preparing to challenge d4 with a pawn break later. }
+5. Be2 {Develops the bishop to a safe square and prepares to castle short; it can later shift to d3 to pressure g6. White chooses Be2 rather than Bd3 because on d3 the bishop can be hit by ...Nb4 once Black's queenside knight develops; Be2 keeps the bishop safe while waiting for ...e5 and can move to d3 after Black commits.}
+5... O-O { Castles into safety, connecting the rooks and preparing ...e5 or ...Nbd7 while the king is protected. }
+6. O-O { Castles, completing White's king safety and connecting the rooks before choosing the central plan. }
+6... Nbd7 { Develops the b8 knight to d7, where it supports ...e5 and keeps the centre flexible. }
+7. h3 {Prevents ...Ng4 and ...Bg4, giving the bishop on f4 and queen d1 more breathing room before White commits to the centre. h3 is played before c3/Nbd2 because ...Ng4 and ...Bg4 would gain time on the bishop and queen; spending the tempo now prevents both ideas while the centre is still fluid.}
+7... c5 { Strikes at d4 from the queenside, challenging White's central anchor and opening the c-file for Black's heavy pieces. }
+8. c3 { Supports d4 with a second pawn, completing the London triangle and keeping the centre solid while White finishes development. }
+8... b6 { Prepares ...Bb7, developing the bishop to the long diagonal where it eyes e4 and f3. }
+9. Nbd2 { Develops the b1 knight to d2, reinforcing e4 and preparing Bd3 to centralize the bishop. }
+9... Bb7 { Develops the bishop to b7, completing the fianchetto and putting pressure on f3 along the long diagonal. }
+10. Bd3 { Centralizes the bishop on d3, where it eyes g6 and supports a future e4 advance in the centre. }
+10... Re8 { Places the rook on e8 to support the future ...e5 break and add pressure down the e-file. }

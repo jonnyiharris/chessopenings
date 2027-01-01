@@ -1,0 +1,22 @@
+[Event "Italian Game"]
+[Line "Four Knights Game: Italian Variation"]
+[LearnerColor "white"]
+[Source "Curated from public opening guides"]
+[Description "Both sides develop all four knights before the bishops take up the Italian diagonals; the position is symmetrical and small move-order choices decide who gets the more comfortable centre."]
+
+1. e4 { Claims the centre and opens lines for the king's bishop and queen; the most direct way to fight for d5 and f5. }
+1... e5 { Mirrors White's central claim and opens the f8 bishop, refusing to concede the centre. }
+2. Nf3 { Develops a knight toward the centre and immediately attacks the undefended e5 pawn, forcing Black to respond. }
+2... Nc6 { Defends e5 with a developing move and contests d4, sharing the central burden. }
+3. Nc3 {Develops the b1 knight and defends e4, entering the Four Knights Game while keeping the centre flexible. Playing Nc3 before Bc4 is the move-order difference from the Italian Game: White gets both knights out first and keeps the bishop flexible, accepting a symmetrical Four Knights position instead of committing to the Italian diagonal. | Wrong f1c4: 3.Bc4 commits to the Italian bishop diagonal and lets Black steer away from the Four Knights; Nc3 first gets both knights out and keeps the bishop flexible.}
+3... Nf6 { Develops the last knight and attacks e4, completing Black's symmetric development and preparing to castle. }
+4. Bc4 { Transposes to the Italian Variation of the Four Knights, aiming the bishop at f7 and preparing to castle. }
+4... Bc5 { Matches the bishop's active diagonal and targets f2, preparing to castle in the classical way. }
+5. d3 {Supports e4 and keeps the centre closed, choosing a slow build-up rather than an immediate d4 break. White chooses the slow d3 setup rather than c3/d4: with all four knights developed, opening the centre early favours whoever castles first; d3 keeps the position closed until both kings are safe.}
+5... d6 { Gives Black a solid central base and opens the c8 bishop, preparing to castle. }
+6. O-O { Castles into safety, connecting the rooks and completing the kingside setup. }
+6... O-O { Castles too, leaving both sides to develop their bishops before choosing a central plan. }
+7. Bg5 {Pins the f6 knight to the queen on d8, increasing pressure on the centre and preparing to develop the attack. The pin is timed after both kings have castled: ...h6 now costs Black a tempo and weakens the kingside, whereas early Bg5 could be met by ...Qe7 or ...h6 before castling.}
+7... h6 { Challenges the bishop on g5 with tempo, forcing it to retreat or trade and giving the king a flight square. }
+8. Bh4 { Retreats the bishop to h4 while keeping the pin on the f6 knight, retaining pressure on the queen and centre. }
+8... Be6 { Develops the bishop to e6 with tempo on the bishop on c4, gaining time while covering d5. }
