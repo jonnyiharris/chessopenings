@@ -74,11 +74,30 @@ const loadedMistakes = loadMistakeLog(storage);
 let mistakeLog: MistakeLog = loadedMistakes.log;
 if (loadedMistakes.warning) notice = [notice, loadedMistakes.warning].filter(Boolean).join(' ');
 
-/** Engine evaluation, lazily created; the WASM download only happens once. */
-const evalBar = new EvalBar(() => {
-  // Re-render so the toggle button, bar state and hint text stay in sync.
-  if (view.name === 'review' || view.name === 'walkthrough') render();
-});
+/** The eval bar is on by default; the button is the way to turn it off, and
+ *  that choice is remembered per device. */
+const EVAL_PREF_KEY = 'chess-opening-trainer:eval:v1';
+
+/** Engine evaluation, created lazily; the WASM download only happens once. */
+const evalBar = new EvalBar(
+  () => {
+    // Re-render so the toggle button, bar state and hint text stay in sync.
+    if (view.name === 'review' || view.name === 'walkthrough') render();
+  },
+  {
+    load: () => {
+      try {
+        const stored = storage.getItem(EVAL_PREF_KEY);
+        if (stored === 'on') return true;
+        if (stored === 'off') return false;
+        return null; // no explicit choice yet
+      } catch {
+        return null;
+      }
+    },
+    save: (enabled) => storage.setItem(EVAL_PREF_KEY, enabled ? 'on' : 'off'),
+  },
+);
 
 /** FEN currently shown on the board, so the eval bar can follow it. */
 function activeBoardFen(): string | null {
@@ -1008,7 +1027,7 @@ function renderReview(view: Extract<View, { name: 'review' }>): string {
           <div id="board-host" class="board-host"></div>
           ${renderEvalBar()}
         </div>
-        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square. Double-tap for evaluation.'}</p>
+        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
       </div>
       ${inFeedback ? `<div class="board-comment">${promptBlock}</div>` : ''}
     </div>
@@ -1154,7 +1173,7 @@ function renderWalkthrough(view: WalkthroughView): string {
           <div id="board-host" class="board-host"></div>
           ${renderEvalBar()}
         </div>
-        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square. Double-tap for evaluation.'}</p>
+        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
       </div>
       <div class="board-comment">
         ${inFeedback && move ? renderWalkthroughFeedback(view, move) : ''}

@@ -3,16 +3,24 @@ import { createEngine, formatScore, scoreToBarValue, type EngineScore } from '..
 
 const DEPTH = 14;
 
+/** Where the on/off choice is remembered between visits. */
+export interface EvalPrefs {
+  load(): boolean | null;
+  save(enabled: boolean): void;
+}
+
 /**
  * Vertical evaluation bar shown beside the board.
  *
- * The WASM engine is only fetched the first time the learner switches the bar
- * on; results are cached per FEN so revisiting a position is instant.
+ * On by default: the bar evaluates whatever position is displayed without being
+ * asked. The Eval button switches it off, and that choice is remembered. The
+ * WASM engine is only downloaded the first time a bar is shown; results are
+ * cached per FEN so revisiting a position is instant.
  */
 export class EvalBar {
   private engine: ReturnType<typeof createEngine> | null = null;
   private readonly cache = new Map<string, EngineScore>();
-  private enabled = false;
+  private enabled: boolean;
   private requestId = 0;
   /** FEN the bar is currently showing, so stale results are ignored. */
   private shownFen: string | null = null;
@@ -22,7 +30,13 @@ export class EvalBar {
   private meta: HTMLElement | null = null;
   private toggle: HTMLButtonElement | null = null;
 
-  constructor(private readonly onStateChange: () => void) {}
+  constructor(
+    private readonly onStateChange: () => void,
+    private readonly prefs: EvalPrefs,
+  ) {
+    // On unless the learner has explicitly switched it off before.
+    this.enabled = this.prefs.load() ?? true;
+  }
 
   get isEnabled(): boolean {
     return this.enabled;
@@ -54,6 +68,12 @@ export class EvalBar {
       this.requestId += 1;
       this.shownFen = null;
       this.engine?.cancel();
+    }
+    // Remember the choice so a deliberately switched-off bar stays off.
+    try {
+      this.prefs.save(this.enabled);
+    } catch {
+      // A storage backend that refuses writes just means no remembered choice.
     }
     this.onStateChange();
   }
@@ -105,11 +125,9 @@ export class EvalBar {
     if (!this.toggle) return;
     this.toggle.classList.toggle('is-on', this.enabled);
     this.toggle.setAttribute('aria-pressed', String(this.enabled));
-    this.toggle.title = this.enabled
-      ? 'Engine evaluation on — double-tap the board to hide'
-      : 'Double-tap the board for an engine evaluation';
+    this.toggle.title = this.enabled ? 'Turn the engine evaluation off' : 'Turn the engine evaluation on';
     const text = this.toggle.querySelector<HTMLElement>('[data-eval-toggle-text]');
-    if (text) text.textContent = this.enabled ? 'Eval on' : 'Eval';
+    if (text) text.textContent = this.enabled ? 'Eval on' : 'Eval off';
   }
 
   private paintIdle(): void {
