@@ -19,6 +19,18 @@ import {
   type ProgressState,
 } from './lib/progress-store';
 import { getDueCards, limitReviewQueue } from './lib/review-queue';
+import {
+  clearMistakeLog,
+  emptyMistakeLog,
+  exportMistakes,
+  loadMistakeLog,
+  mistakeCount,
+  recordMistake,
+  saveMistakeLog,
+  sortedMistakes,
+  type MistakeLog,
+  type MistakeRecord,
+} from './lib/mistake-log';
 import { extractSquareRefs, occupantSide, SQUARE_REF_PATTERN } from './lib/comment-refs';
 import {
   advanceReview,
@@ -55,6 +67,12 @@ const loaded = loadProgress(storage);
 let progress: ProgressState = loaded.progress;
 let notice: string | null = loaded.warning ?? null;
 let grading = false;
+
+/** Mistakes the learner has played, kept separately from progress so a reset
+ *  of schedules does not throw away the evidence used to improve the notes. */
+const loadedMistakes = loadMistakeLog(storage);
+let mistakeLog: MistakeLog = loadedMistakes.log;
+if (loadedMistakes.warning) notice = [notice, loadedMistakes.warning].filter(Boolean).join(' ');
 
 /** Engine evaluation, lazily created; the WASM download only happens once. */
 const evalBar = new EvalBar(() => {
@@ -114,6 +132,7 @@ type View =
   | { name: 'home' }
   | { name: 'opening'; openingId: string }
   | { name: 'review'; openingId: string | null; session: ReviewSessionState; commentFocus: CommentFocus | null }
+  | { name: 'mistakes' }
   | WalkthroughView;
 
 let view: View = { name: 'home' };
@@ -205,6 +224,36 @@ function persist(): void {
   }
 }
 
+/**
+ * Record a wrong attempt so it can later be turned into a "why this is bad"
+ * note. Failures are silent: a full storage backend must not interrupt a drill.
+ */
+function rememberMistake(input: {
+  lineId: string;
+  openingId: string;
+  lineName: string;
+  ply: number;
+  fenBefore: string;
+  expectedUci: string;
+  expectedSan: string;
+  attemptUci: string;
+  context: 'walkthrough' | 'review';
+}): void {
+  try {
+    const before = mistakeCount(mistakeLog);
+    const next = recordMistake(mistakeLog, input);
+    if (next === mistakeLog) return;
+    mistakeLog = next;
+    saveMistakeLog(next, storage);
+    // Let a learner notice the log growing without a modal interrupting them.
+    if (mistakeCount(next) > before) {
+      notice = `Recorded a new mistake for later review — ${mistakeCount(next)} on file.`;
+    }
+  } catch {
+    // Losing one observation is acceptable; breaking the drill is not.
+  }
+}
+
 function openOpening(openingId: string): void {
   if (!getOpening(openingId)) return;
   view = { name: 'opening', openingId };
@@ -241,7 +290,23 @@ function startWalkthrough(openingId: string, lineIds: string[]): void {
 
 function handleReviewMove(uci: string): void {
   if (view.name !== 'review' || grading) return;
-  view = { ...view, session: submitReviewAttempt(view.session, uci) };
+  const card = currentReviewCard(view.session);
+  const nextSession = submitReviewAttempt(view.session, uci);
+  view = { ...view, session: nextSession };
+
+  if (card && nextSession.phase === 'feedback' && nextSession.correct === false) {
+    rememberMistake({
+      lineId: card.lineId,
+      openingId: card.openingId,
+      lineName: card.lineName,
+      ply: card.ply,
+      fenBefore: card.fenBefore,
+      expectedUci: card.uci,
+      expectedSan: card.san,
+      attemptUci: uci,
+      context: 'review',
+    });
+  }
   render();
 }
 
@@ -296,8 +361,24 @@ function markLineComplete(current: WalkthroughView): WalkthroughView {
 
 function handleWalkthroughMove(uci: string): void {
   if (view.name !== 'walkthrough') return;
+  const attemptedMove = currentWalkthroughMove(view.state);
   const nextState = submitWalkthroughAttempt(view.state, uci);
   view = { ...view, state: nextState, lineComplete: false };
+
+  if (nextState.phase === 'feedback' && nextState.correct === false && attemptedMove) {
+    rememberMistake({
+      lineId: nextState.line.id,
+      openingId: view.openingId,
+      lineName: nextState.line.name,
+      ply: attemptedMove.ply,
+      fenBefore: attemptedMove.fenBefore,
+      expectedUci: attemptedMove.uci,
+      expectedSan: attemptedMove.san,
+      attemptUci: uci,
+      context: 'walkthrough',
+    });
+  }
+
   if (nextState.phase === 'feedback' && nextState.correct === true) {
     if (isFinalLearnerMove(nextState)) {
       view = markLineComplete(view);
@@ -648,7 +729,12 @@ function renderHome(): string {
       <strong>Saved in this browser</strong>
       <p>Spaced-repetition schedules and walkthrough completions stay on this device. No account or network connection is needed.</p>
     </div>
-    <button type="button" class="btn btn-danger btn-small" data-action="reset-progress">Reset progress</button>
+    <div class="footer-actions">
+      <button type="button" class="btn btn-secondary btn-small" data-action="mistakes">
+        Mistake log${mistakeCount(mistakeLog) > 0 ? ` <span class="btn-count">${mistakeCount(mistakeLog)}</span>` : ''}
+      </button>
+      <button type="button" class="btn btn-danger btn-small" data-action="reset-progress">Reset progress</button>
+    </div>
   </footer>`;
 }
 
@@ -660,6 +746,136 @@ function renderExplanation(text: string, fen: string, focus: CommentFocus | null
       <p>${renderCommentText(text, fen)}</p>
     </div>`;
 }
+
+/** True when the shipped data already explains this exact wrong move. */
+function mistakeHasNote(record: MistakeRecord): boolean {
+  for (const opening of data.openings) {
+    for (const line of opening.lines) {
+      if (line.id !== record.lineId) continue;
+      const move = line.moves.find((candidate) => candidate.ply === record.ply);
+      if (!move) return false;
+      return (move.wrongMoves ?? []).some((wrong) => wrong.uci === record.attemptUci);
+    }
+  }
+  return false;
+}
+
+function downloadMistakes(): void {
+  const payload = exportMistakes(mistakeLog);
+  if (payload.mistakes.length === 0) {
+    notice = 'There are no recorded mistakes to export yet.';
+    render();
+    return;
+  }
+  const stamp = payload.exportedAt.slice(0, 10);
+  const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `chess-mistakes-${stamp}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Revoke on the next tick so the click has definitely been handled.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  notice = `Exported ${payload.mistakes.length} mistakes to chess-mistakes-${stamp}.json.`;
+  render();
+}
+
+/**
+ * The mistakes the trainer has seen, in the form the note-writing step needs.
+ * This is the "go back later and explain it" surface.
+ */
+function renderMistakes(): string {
+  const records = sortedMistakes(mistakeLog);
+  const withNotes = records.filter(mistakeHasNote).length;
+  const pending = records.length - withNotes;
+
+  const header = `<header class="view-top">
+    <button type="button" class="back-link" data-action="home">← Back to all openings</button>
+    <div class="view-title-row">
+      <div>
+        <p class="eyebrow">Mistake log</p>
+        <h1>Moves worth explaining</h1>
+      </div>
+      <span class="counter">${records.length}<span class="counter-sep">/</span>${data.cards.length} positions</span>
+    </div>
+  </header>`;
+
+  if (records.length === 0) {
+    return `${header}
+    <section class="complete-wrap">
+      <div class="complete-card">
+        <p class="eyebrow">Nothing recorded</p>
+        <h1>No mistakes yet</h1>
+        <p class="complete-lede">When a move you play does not match the line, it is noted here. Those notes are the raw material for better explanations of why a move is wrong.</p>
+        <div class="button-row">
+          <button type="button" class="btn btn-primary" data-action="home">Back to home</button>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  const rows = records
+    .map((record) => {
+      const explained = mistakeHasNote(record);
+      return `<li class="mistake-row">
+        <div class="mistake-main">
+          <p class="mistake-line">${escapeHtml(record.lineName)} · move ${Math.ceil(record.ply / 2)}</p>
+          <p class="mistake-moves">
+            <span class="mistake-played">${escapeHtml(record.attemptSan || record.attemptUci)}</span>
+            <span class="mistake-arrow">instead of</span>
+            <span class="mistake-expected">${escapeHtml(record.expectedSan || record.expectedUci)}</span>
+          </p>
+          <p class="mistake-meta">
+            seen ${record.count}×${record.context === 'review' ? ' · in review' : ''} · last ${escapeHtml(record.lastSeenAt.slice(0, 10))}
+          </p>
+        </div>
+        <span class="mistake-badge ${explained ? 'is-explained' : 'needs-note'}">${explained ? 'Explained' : 'Needs note'}</span>
+      </li>`;
+    })
+    .join('');
+
+  return `${header}
+  <div class="study-layout">
+    <div class="study-stage">
+      <section class="panel mistake-panel">
+        <div class="mistake-summary">
+          <div class="summary-stats">
+            <div><strong>${records.length}</strong><span>distinct</span></div>
+            <div><strong>${withNotes}</strong><span>explained</span></div>
+            <div><strong>${pending}</strong><span>need notes</span></div>
+          </div>
+          <p class="complete-note">
+            Saved in this browser only. Export the log to have explanations written into the
+            app's notes for these exact positions — the next time you play one, you will see why it falls short.
+          </p>
+          <div class="button-row">
+            <button type="button" class="btn btn-primary" data-action="export-mistakes">Export log</button>
+            <button type="button" class="btn btn-danger btn-small" data-action="clear-mistakes">Clear log</button>
+          </div>
+        </div>
+        <ul class="mistake-list">${rows}</ul>
+      </section>
+    </div>
+    <aside class="panel study-panel">
+      <div class="context-block">
+        <p class="eyebrow">How this improves the app</p>
+        <p class="line-summary">
+          Each entry is a real position you got wrong. Explanations for exactly these moves can be
+          added to <code>data/mistake-explanations.json</code> and rebuilt into the app, so the
+          "why this falls short" note appears the moment you play it again.
+        </p>
+      </div>
+      <p class="move-progress">Nothing here changes how the drills behave.</p>
+      <div class="panel-foot">
+        <button type="button" class="link-btn" data-action="home">Back to home</button>
+        <span>Device-local, like your progress.</span>
+      </div>
+    </aside>
+  </div>`;
+}
+
 
 function renderReviewFeedback(card: ReviewCard, session: ReviewSessionState, focus: CommentFocus | null): string {
   const tone = session.revealed ? 'revealed' : session.correct ? 'correct' : 'wrong';
@@ -1033,6 +1249,8 @@ function render(): void {
     content = renderOpeningView(view);
   } else if (view.name === 'review') {
     content = renderReview(view);
+  } else if (view.name === 'mistakes') {
+    content = renderMistakes();
   } else {
     content = renderWalkthrough(view);
   }
@@ -1150,6 +1368,28 @@ app.addEventListener('click', (event) => {
       // turned off without hunting for another control.
       const next = view.commentFocus === raw ? null : raw;
       view = { ...view, commentFocus: next };
+      render();
+      break;
+    }
+    case 'mistakes':
+      view = { name: 'mistakes' };
+      render();
+      break;
+    case 'export-mistakes':
+      downloadMistakes();
+      break;
+    case 'clear-mistakes': {
+      const confirmed = window.confirm(
+        'Delete every recorded mistake on this device? Explanations already added to the app are not affected.',
+      );
+      if (!confirmed) break;
+      try {
+        clearMistakeLog(storage);
+      } catch {
+        // Ignore: the in-memory log is cleared regardless.
+      }
+      mistakeLog = emptyMistakeLog();
+      notice = 'The mistake log has been cleared.';
       render();
       break;
     }

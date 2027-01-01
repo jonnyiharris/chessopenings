@@ -26,6 +26,11 @@
                   "uci": "e2e3",
                   "san": "e3",
                   "explanation": "1.e3 is a passive move order: it blocks the c1 bishop's diagonal and does not fight for the centre; 1.e4 opens both the bishop and queen and claims the central squares first."
+                },
+                {
+                  "uci": "a2a3",
+                  "san": "a3",
+                  "explanation": "a3 gives up about 0.4 pawns compared with e4: the position is +0.31 before the move and −0.11 after it. This is an inaccuracy — playable, but it concedes ground. The best reply is e5."
                 }
               ]
             },
@@ -5828,6 +5833,11 @@
           "uci": "e2e3",
           "san": "e3",
           "explanation": "1.e3 is a passive move order: it blocks the c1 bishop's diagonal and does not fight for the centre; 1.e4 opens both the bishop and queen and claims the central squares first."
+        },
+        {
+          "uci": "a2a3",
+          "san": "a3",
+          "explanation": "a3 gives up about 0.4 pawns compared with e4: the position is +0.31 before the move and −0.11 after it. This is an inaccuracy — playable, but it concedes ground. The best reply is e5."
         }
       ]
     },

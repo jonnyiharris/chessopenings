@@ -244,6 +244,79 @@ export function convertPgnLine(text, { lineId, openingId, fallbackName = lineId 
 }
 
 /**
+ * Merge explanations written after the fact (from observed mistakes) into the
+ * generated catalog. These live in data/mistake-explanations.json rather than
+ * in the PGN comments so that real-player evidence can be added without
+ * rewriting the annotated PGNs.
+ *
+ * Entry shape: { lineId, ply, uci, san?, explanation, source? }
+ * Every entry is validated against the compiled line, so a typo fails the build
+ * instead of silently shipping a note attached to the wrong move.
+ */
+export function applyMistakeExplanations(openings, catalog) {
+  const entries = catalog?.explanations ?? [];
+  if (!Array.isArray(entries)) {
+    throw new Error('mistake-explanations.json must have an "explanations" array.');
+  }
+
+  const linesById = new Map();
+  for (const opening of openings) {
+    for (const line of opening.lines) linesById.set(line.id, line);
+  }
+
+  const applied = [];
+  for (const [index, entry] of entries.entries()) {
+    const where = `mistake-explanations.json[${index}]`;
+    if (!entry || typeof entry !== 'object') throw new Error(`${where} must be an object.`);
+    const { lineId, ply, uci, explanation } = entry;
+    if (typeof lineId !== 'string') throw new Error(`${where} needs a lineId string.`);
+    if (!Number.isInteger(ply) || ply < 1) throw new Error(`${where} needs a positive integer ply.`);
+    if (typeof uci !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) {
+      throw new Error(`${where} needs a UCI move like e2e4.`);
+    }
+    if (typeof explanation !== 'string' || explanation.trim().length < 10) {
+      throw new Error(`${where} needs an explanation of at least 10 characters.`);
+    }
+
+    const line = linesById.get(lineId);
+    if (!line) throw new Error(`${where} references unknown line "${lineId}".`);
+    const move = line.moves.find((candidate) => candidate.ply === ply);
+    if (!move) throw new Error(`${where} references ply ${ply}, which ${lineId} does not have.`);
+
+    // The move must be legal in the position and must not be the correct move.
+    let played;
+    try {
+      const chess = new Chess(move.fenBefore);
+      played = chess.move({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        ...(uci[4] ? { promotion: uci[4] } : {}),
+      });
+    } catch {
+      played = null;
+    }
+    if (!played) {
+      throw new Error(`${where}: "${uci}" is not legal at ply ${ply} of ${lineId}.`);
+    }
+    if (played.from + played.to + (played.promotion ?? '') === move.uci) {
+      throw new Error(`${where}: "${uci}" is the correct move for ply ${ply} of ${lineId}.`);
+    }
+
+    const wrongMoves = move.wrongMoves ?? [];
+    const existing = wrongMoves.find((wrong) => wrong.uci === uci);
+    if (existing) {
+      // A PGN note already covers this move: keep the authored one.
+      applied.push({ lineId, ply, uci, status: 'already-documented' });
+      continue;
+    }
+    move.wrongMoves = [...wrongMoves, { uci, san: played.san, explanation: explanation.trim() }];
+    applied.push({ lineId, ply, uci, status: 'added' });
+  }
+
+  return applied;
+}
+
+/**
  * Load and validate all openings below data/openings. Each opening directory
  * contains opening.json plus one PGN per line.
  */
@@ -332,6 +405,33 @@ export async function loadCatalog(rootDir = ROOT) {
 
   if (openings.length === 0) {
     throw new Error('No openings found in data/openings.');
+  }
+
+  // Notes written for real observed mistakes are merged last, so they are
+  // validated against the fully compiled catalog.
+  const explanationsPath = path.join(rootDir, 'data', 'mistake-explanations.json');
+  let explanationCatalog = null;
+  try {
+    explanationCatalog = JSON.parse(await fs.readFile(explanationsPath, 'utf8'));
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      throw new Error(`Could not load ${explanationsPath}: ${error.message}`);
+    }
+  }
+  if (explanationCatalog) {
+    applyMistakeExplanations(openings, explanationCatalog);
+    // Cards are built from move.wrongMoves, so refresh them after the merge.
+    for (const card of cards) {
+      const line = openings
+        .flatMap((opening) => opening.lines)
+        .find((candidate) => candidate.id === card.lineId);
+      const move = line?.moves.find((candidate) => candidate.ply === card.ply);
+      if (move?.wrongMoves && move.wrongMoves.length > 0) {
+        card.wrongMoves = move.wrongMoves;
+      } else {
+        delete card.wrongMoves;
+      }
+    }
   }
 
   return { openings, cards };

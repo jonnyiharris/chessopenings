@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { convertPgnLine, loadCatalog, parsePgn, splitMoveComment } from '../scripts/build-openings.mjs';
+import {
+  applyMistakeExplanations,
+  convertPgnLine,
+  loadCatalog,
+  parsePgn,
+  splitMoveComment,
+} from '../scripts/build-openings.mjs';
 import generated from '../src/data/openings.generated.json';
 import type { OpeningData } from '../src/data/types';
 
@@ -156,5 +162,115 @@ describe('opening PGN pipeline', () => {
     const london = data.openings.find((opening) => opening.id === 'london-system');
     expect(london).toBeDefined();
     expect(new Set(london?.lines.map((line) => line.learnerColor))).toEqual(new Set(['white']));
+  });
+});
+
+describe('mistake explanations sidecar', () => {
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+  /** A tiny catalog shaped like the generated one. */
+  function catalogFixture() {
+    return [
+      {
+        id: 'test',
+        name: 'Test',
+        description: '',
+        lines: [
+          {
+            id: 'test/line',
+            openingId: 'test',
+            name: 'Test line',
+            description: '',
+            learnerColor: 'white',
+            moves: [
+              { ply: 1, side: 'w', san: 'e4', uci: 'e2e4', fenBefore: START, fenAfter: '', explanation: 'x', wrongMoves: [] },
+            ],
+          },
+        ],
+      },
+    ];
+  }
+
+  const entry = (overrides = {}) => ({
+    lineId: 'test/line',
+    ply: 1,
+    uci: 'a2a3',
+    explanation: 'a3 is slow and concedes the centre; e4 is the point of the line.',
+    ...overrides,
+  });
+
+  it('appends the note to the move it belongs to', () => {
+    const openings = catalogFixture();
+    const applied = applyMistakeExplanations(openings, { explanations: [entry()] });
+    expect(applied[0].status).toBe('added');
+    expect(openings[0].lines[0].moves[0].wrongMoves).toHaveLength(1);
+    expect(openings[0].lines[0].moves[0].wrongMoves[0]).toMatchObject({
+      uci: 'a2a3',
+      san: 'a3',
+    });
+  });
+
+  it('keeps an existing PGN note for the same move', () => {
+    const openings = catalogFixture();
+    openings[0].lines[0].moves[0].wrongMoves = [
+      { uci: 'a2a3', san: 'a3', explanation: 'Authored note.' },
+    ];
+    const applied = applyMistakeExplanations(openings, { explanations: [entry()] });
+    expect(applied[0].status).toBe('already-documented');
+    expect(openings[0].lines[0].moves[0].wrongMoves).toHaveLength(1);
+    expect(openings[0].lines[0].moves[0].wrongMoves[0].explanation).toBe('Authored note.');
+  });
+
+  it('rejects an unknown line', () => {
+    expect(() =>
+      applyMistakeExplanations(catalogFixture(), { explanations: [entry({ lineId: 'nope/nope' })] }),
+    ).toThrow(/unknown line/);
+  });
+
+  it('rejects a ply the line does not have', () => {
+    expect(() => applyMistakeExplanations(catalogFixture(), { explanations: [entry({ ply: 99 })] })).toThrow(
+      /does not have/,
+    );
+  });
+
+  it('rejects an illegal move', () => {
+    expect(() => applyMistakeExplanations(catalogFixture(), { explanations: [entry({ uci: 'e2e5' })] })).toThrow(
+      /not legal/,
+    );
+  });
+
+  it('rejects an entry that duplicates the correct move', () => {
+    expect(() => applyMistakeExplanations(catalogFixture(), { explanations: [entry({ uci: 'e2e4' })] })).toThrow(
+      /is the correct move/,
+    );
+  });
+
+  it('rejects a malformed explanation', () => {
+    expect(() => applyMistakeExplanations(catalogFixture(), { explanations: [entry({ explanation: 'too short' })] })).toThrow(
+      /at least 10 characters/,
+    );
+  });
+
+  it('rejects a malformed UCI', () => {
+    expect(() => applyMistakeExplanations(catalogFixture(), { explanations: [entry({ uci: 'zz99' })] })).toThrow(
+      /needs a UCI move/,
+    );
+  });
+
+  it('accepts an empty sidecar', () => {
+    expect(applyMistakeExplanations(catalogFixture(), { explanations: [] })).toEqual([]);
+  });
+
+  it('is wired into the real build output', () => {
+    // The shipped catalog must have compiled whatever the sidecar declares.
+    const lines = data.openings.flatMap((opening) => opening.lines);
+    for (const line of lines) {
+      for (const move of line.moves) {
+        for (const wrong of move.wrongMoves ?? []) {
+          expect(wrong.uci).toMatch(/^[a-h][1-8][a-h][1-8][qrbn]?$/);
+          expect(wrong.explanation.length).toBeGreaterThan(10);
+        }
+      }
+    }
   });
 });
