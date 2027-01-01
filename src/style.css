@@ -963,6 +963,138 @@ h4 {
   margin: 0 auto;
 }
 
+/* Board + evaluation bar share a row; the bar is a thin vertical gauge
+   flush against the board so the two read as one instrument. */
+.board-frame {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  justify-content: center;
+  --eval-h: 0px;
+}
+
+.board-frame > .board-host {
+  flex: 1 1 auto;
+  margin: 0;
+  max-width: none;
+}
+
+.eval-bar {
+  flex: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 22px;
+}
+
+.eval-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #bfae94;
+  border-radius: 7px;
+  background: #24332d;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* White's share grows from the bottom of the track. */
+.eval-fill {
+  position: absolute;
+  inset: 0;
+  background: #f6efe0;
+  transform-origin: bottom center;
+  transform: scaleY(calc(var(--eval-fill, 50%) / 100%));
+  transition: transform 180ms ease-out;
+}
+
+.eval-bar.is-thinking .eval-fill {
+  opacity: 0.45;
+}
+
+.eval-bar[data-orientation='black'] .eval-fill {
+  /* Nothing to flip: the bar always reads White-up, like every analysis board. */
+  background: #f6efe0;
+}
+
+.eval-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.eval-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.eval-label[data-leader='white'] {
+  color: #f4efe2;
+  background: #2c6e5a;
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+.eval-label[data-leader='black'] {
+  color: #f4efe2;
+  background: #33414a;
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+.eval-label[data-leader='equal'] {
+  color: var(--ink-faint);
+}
+
+.eval-meta {
+  color: var(--ink-faint);
+  font-size: 9px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.eval-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  align-self: center;
+}
+
+.eval-toggle svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.eval-toggle:hover {
+  border-color: #a9b6ae;
+  color: var(--ink);
+}
+
+.eval-toggle.is-on {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #ffffff;
+}
+
 .board-root {
   position: relative;
 }
@@ -1953,11 +2085,41 @@ h4 {
 @media (max-width: 700px) {
   /* Phone study screens: board and comment must share the viewport.
      The board is capped by height, not just width, so a landscape-ish or
-     short phone still leaves room for the explanation underneath. */
+     short phone still leaves room for the explanation underneath. The eval
+     bar takes 32px of the row, so the height budget matches. */
+  .board-frame {
+    gap: 6px;
+  }
+
+  .board-frame > .board-host {
+    width: min(100%, calc(100dvh - 372px));
+    flex: 0 1 auto;
+  }
+
   .board-host {
     width: min(100%, calc(100dvh - 330px));
     min-width: 0;
     margin: 0 auto;
+  }
+
+  .eval-bar {
+    flex: 0 0 16px;
+    width: 16px;
+    gap: 3px;
+  }
+
+  .eval-label {
+    font-size: 9.5px;
+  }
+
+  .eval-meta {
+    display: none;
+  }
+
+  .eval-toggle {
+    margin-top: 6px;
+    padding: 4px 9px;
+    font-size: 10.5px;
   }
 
   .board-column {

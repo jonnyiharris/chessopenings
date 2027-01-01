@@ -10,6 +10,7 @@ import type {
   WrongMove,
 } from './data/types';
 import { mountBoard } from './components/board';
+import { EvalBar } from './components/eval-bar';
 import {
   clearProgress,
   emptyProgress,
@@ -54,6 +55,25 @@ const loaded = loadProgress(storage);
 let progress: ProgressState = loaded.progress;
 let notice: string | null = loaded.warning ?? null;
 let grading = false;
+
+/** Engine evaluation, lazily created; the WASM download only happens once. */
+const evalBar = new EvalBar(() => {
+  // Re-render so the toggle button, bar state and hint text stay in sync.
+  if (view.name === 'review' || view.name === 'walkthrough') render();
+});
+
+/** FEN currently shown on the board, so the eval bar can follow it. */
+function activeBoardFen(): string | null {
+  if (view.name === 'review') {
+    const card = currentReviewCard(view.session);
+    if (!card || view.session.phase === 'complete') return null;
+    return view.session.phase === 'feedback' ? card.fenAfter : card.fenBefore;
+  }
+  if (view.name === 'walkthrough' && view.state.phase !== 'complete') {
+    return walkthroughBoardFen(view.state);
+  }
+  return null;
+}
 
 interface WalkthroughResult {
   lineId: string;
@@ -141,6 +161,24 @@ function renderWrongMoveNote(wrong: WrongMove, fenBefore: string): string {
 
 function colorName(color: Color): string {
   return color === 'white' ? 'White' : 'Black';
+}
+
+/** Vertical evaluation bar plus its toggle button, shown beside the board. */
+function renderEvalBar(): string {
+  const on = evalBar.isEnabled ? ' is-on' : '';
+  return `<div id="eval-bar" class="eval-bar${on}" role="img" aria-label="Engine evaluation">
+    <div class="eval-track" data-eval-fill-track>
+      <div class="eval-fill" data-eval-fill></div>
+    </div>
+    <div class="eval-readout">
+      <span class="eval-label" data-eval-label hidden>—</span>
+      <span class="eval-meta" data-eval-meta></span>
+    </div>
+  </div>
+  <button type="button" class="eval-toggle${on}" data-action="toggle-eval" aria-pressed="${evalBar.isEnabled}" title="${evalBar.isEnabled ? 'Hide engine evaluation' : 'Double-tap the board for an engine evaluation'}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20V7"/></svg>
+    <span data-eval-toggle-text>${evalBar.isEnabled ? 'Eval on' : 'Eval'}</span>
+  </button>`;
 }
 
 function getOpening(openingId: string): Opening | undefined {
@@ -737,8 +775,11 @@ function renderReview(view: Extract<View, { name: 'review' }>): string {
   <div class="study-layout">
     <div class="study-stage">
       <div class="board-column">
-        <div id="board-host" class="board-host"></div>
-        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
+        <div class="board-frame">
+          <div id="board-host" class="board-host"></div>
+          ${renderEvalBar()}
+        </div>
+        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square. Double-tap for evaluation.'}</p>
       </div>
       ${inFeedback ? `<div class="board-comment">${promptBlock}</div>` : ''}
     </div>
@@ -883,8 +924,11 @@ function renderWalkthrough(view: WalkthroughView): string {
   <div class="study-layout">
     <div class="study-stage">
       <div class="board-column">
-        <div id="board-host" class="board-host"></div>
-        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
+        <div class="board-frame">
+          <div id="board-host" class="board-host"></div>
+          ${renderEvalBar()}
+        </div>
+        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square. Double-tap for evaluation.'}</p>
       </div>
       <div class="board-comment">
         ${inFeedback && move ? renderWalkthroughFeedback(view, move) : ''}
@@ -985,7 +1029,27 @@ function render(): void {
     app!.querySelector('.view-top')?.classList.add('is-compact');
   }
   mountActiveBoard();
+  mountActiveEvalBar();
   if (view.name === 'opening') applyLineFilters();
+}
+
+/** Attach the eval bar to the freshly rendered DOM and evaluate what is shown. */
+function mountActiveEvalBar(): void {
+  const root = app!.querySelector<HTMLElement>('#eval-bar');
+  const toggle = app!.querySelector<HTMLButtonElement>('[data-action="toggle-eval"]');
+  if (!root) return;
+
+  const fen = activeBoardFen();
+  const orientation = view.name === 'review'
+    ? (currentReviewCard(view.session)?.side === 'w' ? 'white' : 'black')
+    : view.name === 'walkthrough'
+      ? view.learnerColor
+      : 'white';
+
+  if (toggle) evalBar.mount(root, toggle, orientation, fen ?? undefined);
+  if (!fen) return;
+  root.dataset.fen = fen;
+  void evalBar.evaluate(fen);
 }
 
 app.addEventListener('click', (event) => {
@@ -1073,6 +1137,9 @@ app.addEventListener('click', (event) => {
       render();
       break;
     }
+    case 'toggle-eval':
+      void evalBar.togglePower();
+      break;
     case 'reset-progress':
       handleResetProgress();
       break;
@@ -1087,7 +1154,42 @@ app.addEventListener('input', (event) => {
   if ((event.target as HTMLElement).id === 'line-search') applyLineFilters();
 });
 
-// Comment cards are divs with role="button": make Enter/Space select them too.
+// Double-click / double-tap on the board toggles the evaluation bar.
+// Tap counting is manual because selecting a piece re-renders every square, so
+// the browser never fires dblclick and the clicked node is replaced between the
+// two taps.
+let lastTapAt = 0;
+
+function handleBoardTap(): void {
+  const now = performance.now();
+  const isDouble = now - lastTapAt < 400;
+  lastTapAt = isDouble ? 0 : now;
+  if (isDouble) void evalBar.togglePower();
+}
+
+app.addEventListener('click', (event) => {
+  const target = event.target as HTMLElement | null;
+  if (!target || typeof target.closest !== 'function') return;
+  // Check the composed path: by the time this runs the clicked node may have
+  // been replaced by a re-render, but the path still records where it was.
+  const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+  const wasOnBoard = path.some(
+    (node) => node instanceof HTMLElement && (node.classList.contains('square') || node.id === 'board-host'),
+  );
+  if (!wasOnBoard) return;
+  if (!activeBoardFen()) return;
+  handleBoardTap();
+});
+
+// Keyboard equivalent for the board: 'e' toggles the evaluation.
+app.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() !== 'e' || event.metaKey || event.ctrlKey || event.altKey) return;
+  const tag = (event.target as HTMLElement).tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (!activeBoardFen()) return;
+  event.preventDefault();
+  void evalBar.togglePower();
+});
 app.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
   const card = (event.target as HTMLElement).closest<HTMLElement>('[data-action="focus-comment"]');
