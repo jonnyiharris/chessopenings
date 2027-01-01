@@ -1,5 +1,5 @@
 import type { Color, Line, MoveRecord, Side } from '../data/types';
-import { moveMatches } from './review-session';
+import { fenAfterUci, moveMatches } from './review-session';
 
 export type WalkthroughPhase = 'prompt' | 'feedback' | 'complete';
 
@@ -46,13 +46,38 @@ export function currentWalkthroughMove(state: WalkthroughState): MoveRecord | un
   return state.line.moves[state.index];
 }
 
+/**
+ * The position after the move the learner actually played, or null when there
+ * is nothing meaningful to show (no attempt, a reveal, or an illegal move).
+ * This is what keeps a wrong move on the board instead of replacing it with the
+ * move the line wanted.
+ */
+export function attemptBoardFen(state: WalkthroughState): string | null {
+  if (state.phase !== 'feedback' || !state.attemptUci) return null;
+  const move = currentWalkthroughMove(state);
+  if (!move) return null;
+  return fenAfterUci(move.fenBefore, state.attemptUci);
+}
+
+/** True when the board is showing the learner's own (wrong) move. */
+export function isShowingWrongAttempt(state: WalkthroughState): boolean {
+  return state.phase === 'feedback' && state.correct === false && !state.revealed && !!state.attemptUci;
+}
+
 export function walkthroughBoardFen(state: WalkthroughState): string {
   const move = currentWalkthroughMove(state);
   if (!move) {
     const lastMove = state.line.moves[state.line.moves.length - 1];
     return lastMove ? lastMove.fenAfter : 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   }
-  return state.phase === 'feedback' ? move.fenAfter : move.fenBefore;
+  if (state.phase !== 'feedback') return move.fenBefore;
+  // A wrong move keeps its own position on the board so the highlighted square
+  // and the note explain the move that was actually played.
+  if (isShowingWrongAttempt(state)) {
+    const attempted = attemptBoardFen(state);
+    if (attempted) return attempted;
+  }
+  return move.fenAfter;
 }
 
 export function walkthroughExpectedMove(state: WalkthroughState): MoveRecord | undefined {

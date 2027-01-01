@@ -33,6 +33,11 @@ export interface BoardOptions {
   orientation: Color;
   interactive: boolean;
   highlightUci?: string | null;
+  /**
+   * How to colour `highlightUci`: the move the line wants, or the wrong move the
+   * learner actually played (drawn as a problem to fix).
+   */
+  highlightVariant?: 'expected' | 'mistake';
   commentSquares?: string[];
   onMove: (uci: string) => void;
 }
@@ -53,6 +58,7 @@ export function mountBoard(container: HTMLElement, options: BoardOptions): void 
 
   const highlightFrom = options.highlightUci?.slice(0, 2) ?? null;
   const highlightTo = options.highlightUci?.slice(2, 4) ?? null;
+  const highlightTone = options.highlightVariant === 'mistake' ? 'mistake' : 'expected';
   const commentSquares = new Set(
     (options.commentSquares ?? []).filter((square) => /^[a-h][1-8]$/.test(square)),
   );
@@ -131,8 +137,8 @@ export function mountBoard(container: HTMLElement, options: BoardOptions): void 
         );
         if (selected === square) button.classList.add('is-selected');
         if (legalTargets.includes(square)) button.classList.add('is-legal');
-        if (highlightFrom === square) button.classList.add('is-highlight-from');
-        if (highlightTo === square) button.classList.add('is-highlight-to');
+        if (highlightFrom === square) button.classList.add('is-highlight-from', `is-highlight-${highlightTone}`);
+        if (highlightTo === square) button.classList.add('is-highlight-to', `is-highlight-${highlightTone}`);
         if (commentRefSide) {
           button.classList.add('is-comment-ref', `is-comment-ref--${commentRefSide}`);
           button.title = commentRefSide === 'empty'

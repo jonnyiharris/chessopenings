@@ -36,6 +36,7 @@ import {
   advanceReview,
   createReviewSession,
   currentReviewCard,
+  fenAfterUci,
   revealReview,
   submitReviewAttempt,
   type ReviewSessionState,
@@ -44,6 +45,7 @@ import { newScheduleCard, reviewSchedule, type Grade } from './lib/scheduler';
 import {
   advanceWalkthrough,
   canStepBackWalkthrough,
+  isShowingWrongAttempt,
   createWalkthrough,
   currentWalkthroughMove,
   learnerMoveCounts,
@@ -791,10 +793,15 @@ function renderHome(): string {
 }
 
 /** The "Why this move?" callout. Clicking it toggles the board's square highlights. */
-function renderExplanation(text: string, fen: string, focus: CommentFocus | null): string {
+function renderExplanation(
+  text: string,
+  fen: string,
+  focus: CommentFocus | null,
+  title = 'Why this move?',
+): string {
   const active = focus === 'current';
   return `<div class="explanation is-focusable${active ? ' is-active' : ''}" data-action="focus-comment" data-focus="current" role="button" tabindex="0" aria-pressed="${active}">
-      <h3>Why this move?<span class="focus-hint">${active ? 'Highlighting' : 'Show on board'}</span></h3>
+      <h3>${escapeHtml(title)}<span class="focus-hint">${active ? 'Highlighting' : 'Show on board'}</span></h3>
       <p>${renderCommentText(text, fen)}</p>
     </div>`;
 }
@@ -951,7 +958,14 @@ function renderReviewFeedback(card: ReviewCard, session: ReviewSessionState, foc
       </div>
     </div>
     ${wrongMove ? renderWrongMoveNote(wrongMove, card.fenBefore) : ''}
-    ${renderExplanation(card.explanation, card.fenAfter, focus)}
+    ${renderExplanation(
+      card.explanation,
+      card.fenAfter,
+      focus,
+      session.correct === false && !session.revealed && session.attemptUci
+        ? `Why the line plays ${card.san}`
+        : 'Why this move?',
+    )}
     <div class="grade-block">
       <p class="grade-prompt">${grading ? 'Saving your review…' : 'How well did you recall it?'}</p>
       <div class="grade-buttons">
@@ -1060,7 +1074,7 @@ function renderReview(view: Extract<View, { name: 'review' }>): string {
           <div id="board-host" class="board-host"></div>
           ${renderEvalBar()}
         </div>
-        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
+        <p class="board-hint">${inFeedback ? (view.session.correct === false && !view.session.revealed ? 'Your move is on the board — highlighted in red. The note below explains why it falls short.' : 'The expected move is highlighted on the board.') : 'Select a piece, then its destination square.'}</p>
       </div>
       ${inFeedback ? `<div class="board-comment">${promptBlock}</div>` : ''}
     </div>
@@ -1126,7 +1140,12 @@ function renderWalkthroughFeedback(view: WalkthroughView, move: NonNullable<Retu
       </div>
     </div>
     ${wrongMove ? renderWrongMoveNote(wrongMove, move.fenBefore) : ''}
-    ${renderExplanation(move.explanation, move.fenAfter, view.commentFocus)}
+    ${renderExplanation(
+      move.explanation,
+      move.fenAfter,
+      view.commentFocus,
+      isShowingWrongAttempt(state) ? `Why the line plays ${move.san}` : 'Why this move?',
+    )}
     ${completionBanner}
     ${completionActions}
     <p class="source-note">Repertoire guidance from this line's notes.</p>
@@ -1206,7 +1225,7 @@ function renderWalkthrough(view: WalkthroughView): string {
           <div id="board-host" class="board-host"></div>
           ${renderEvalBar()}
         </div>
-        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
+        <p class="board-hint">${inFeedback ? (isShowingWrongAttempt(view.state) ? 'Your move is on the board — highlighted in red. The note below explains why it falls short.' : 'The expected move is highlighted on the board.') : 'Select a piece, then its destination square.'}</p>
       </div>
       <div class="board-comment">
         ${inFeedback && move ? renderWalkthroughFeedback(view, move) : ''}
@@ -1258,12 +1277,24 @@ function mountActiveBoard(): void {
     const card = currentReviewCard(view.session);
     if (!card || view.session.phase === 'complete') return;
     const inFeedback = view.session.phase === 'feedback';
+    // Keep the learner's own wrong move on the board rather than the answer.
+    const showingWrongMove =
+      inFeedback &&
+      view.session.correct === false &&
+      !view.session.revealed &&
+      !!view.session.attemptUci;
+    const attemptFen = showingWrongMove ? fenAfterUci(card.fenBefore, view.session.attemptUci!) : null;
+    const wrongNote = showingWrongMove ? commonWrongMove(card, view.session.attemptUci) : undefined;
     mountBoard(host, {
-      fen: inFeedback ? card.fenAfter : card.fenBefore,
+      fen: attemptFen ?? (inFeedback ? card.fenAfter : card.fenBefore),
       orientation: card.side === 'w' ? 'white' : 'black',
       interactive: !inFeedback && !grading,
-      highlightUci: inFeedback ? card.uci : null,
-      commentSquares: inFeedback && view.commentFocus === 'current' ? extractSquareRefs(card.explanation) : [],
+      highlightUci: inFeedback ? (showingWrongMove ? view.session.attemptUci : card.uci) : null,
+      highlightVariant: showingWrongMove ? 'mistake' : 'expected',
+      commentSquares:
+        inFeedback && view.commentFocus === 'current'
+          ? extractSquareRefs(wrongNote ? wrongNote.explanation : card.explanation)
+          : [],
       onMove: handleReviewMove,
     });
     return;
@@ -1272,11 +1303,16 @@ function mountActiveBoard(): void {
   if (view.name === 'walkthrough' && view.state.phase !== 'complete') {
     const move = currentWalkthroughMove(view.state);
     const inFeedback = view.state.phase === 'feedback';
+    const showingWrongMove = isShowingWrongAttempt(view.state);
+    // The note the learner is reading: their own wrong-move note when the board
+    // is showing their move, otherwise the line's rationale for the right one.
+    const wrongNote = showingWrongMove && move ? commonWrongMove(move, view.state.attemptUci) : undefined;
+
     // Highlights are opt-in: only the comment the learner has actually clicked
     // marks up the board. With nothing selected the board stays clean.
     let commentSquares: string[] = [];
     if (view.commentFocus === 'current' && inFeedback && move) {
-      commentSquares = extractSquareRefs(move.explanation);
+      commentSquares = extractSquareRefs(wrongNote ? wrongNote.explanation : move.explanation);
     } else if (view.commentFocus === 'yours' && view.lastMove) {
       commentSquares = extractSquareRefs(view.lastMove.explanation);
     } else if (view.commentFocus === 'opponent' && view.lastMove?.replyExplanation) {
@@ -1286,7 +1322,9 @@ function mountActiveBoard(): void {
       fen: walkthroughBoardFen(view.state),
       orientation: view.learnerColor,
       interactive: !inFeedback,
-      highlightUci: inFeedback && move ? move.uci : null,
+      // Highlight the problem move the learner played, not the one they missed.
+      highlightUci: inFeedback && move ? (showingWrongMove ? view.state.attemptUci : move.uci) : null,
+      highlightVariant: showingWrongMove ? 'mistake' : 'expected',
       commentSquares: [...new Set(commentSquares)],
       onMove: handleWalkthroughMove,
     });

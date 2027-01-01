@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { fenAfterUci } from '../src/lib/review-session';
 import {
   advanceWalkthrough,
+  attemptBoardFen,
   canStepBackWalkthrough,
   createWalkthrough,
   currentWalkthroughMove,
+  isShowingWrongAttempt,
   learnerMoveCounts,
   retryWalkthrough,
   revealWalkthrough,
@@ -62,14 +65,19 @@ describe('walkthrough session', () => {
     expect(learnerMoveCounts(black)).toEqual({ found: 0, total: 2 });
   });
 
-  it('shows the expected move applied on feedback, counts a mistake, and supports retry', () => {
+  it('keeps the wrong move on the board, counts a mistake, and supports retry', () => {
     const state = start('white');
     const wrong = submitWalkthroughAttempt(state, 'e2e3');
 
     expect(wrong.phase).toBe('feedback');
     expect(wrong.correct).toBe(false);
     expect(wrong.mistakes).toBe(1);
-    expect(walkthroughBoardFen(wrong)).toBe(wrong.line.moves[0].fenAfter);
+    // The board must show the position after the move the learner played, not
+    // the position after the move the line wanted.
+    expect(isShowingWrongAttempt(wrong)).toBe(true);
+    expect(walkthroughBoardFen(wrong)).toBe(fenAfterUci(initialFen, 'e2e3'));
+    expect(walkthroughBoardFen(wrong)).not.toBe(wrong.line.moves[0].fenAfter);
+    expect(attemptBoardFen(wrong)).toBe(walkthroughBoardFen(wrong));
     expect(learnerMoveCounts(wrong)).toEqual({ found: 1, total: 3 });
 
     const retried = retryWalkthrough(wrong);
@@ -77,11 +85,34 @@ describe('walkthrough session', () => {
     expect(retried.index).toBe(0);
     expect(retried.correct).toBeNull();
     expect(retried.mistakes).toBe(1);
+    expect(isShowingWrongAttempt(retried)).toBe(false);
     expect(walkthroughBoardFen(retried)).toBe(initialFen);
 
     const correct = submitWalkthroughAttempt(retried, 'E2E4');
     expect(correct.correct).toBe(true);
     expect(correct.mistakes).toBe(1);
+    // A right answer shows the line's own position, with no mistake styling.
+    expect(isShowingWrongAttempt(correct)).toBe(false);
+    expect(walkthroughBoardFen(correct)).toBe(correct.line.moves[0].fenAfter);
+  });
+
+  it('shows the line position when the answer is revealed rather than played', () => {
+    const state = start('white');
+    const revealed = revealWalkthrough(state);
+    expect(revealed.revealed).toBe(true);
+    // Nothing was played, so nothing is drawn as the learner's own mistake.
+    expect(isShowingWrongAttempt(revealed)).toBe(false);
+    expect(attemptBoardFen(revealed)).toBeNull();
+    expect(walkthroughBoardFen(revealed)).toBe(revealed.line.moves[0].fenAfter);
+  });
+
+  it('falls back to the line position when the attempt cannot be applied', () => {
+    const state = start('white');
+    // A legal board position is required for a UCI to make sense; simulate a
+    // corrupt attempt by mutating the state the way a bad restore might.
+    const corrupt = { ...submitWalkthroughAttempt(state, 'e2e3'), attemptUci: 'zz99' };
+    expect(attemptBoardFen(corrupt)).toBeNull();
+    expect(walkthroughBoardFen(corrupt)).toBe(corrupt.line.moves[0].fenAfter);
   });
 
   it('advances over the opponent move and stops at the next learner move', () => {

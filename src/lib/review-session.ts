@@ -1,6 +1,27 @@
+import { Chess, type Square } from 'chess.js';
 import type { ReviewCard } from '../data/types';
 
 export type ReviewPhase = 'prompt' | 'feedback' | 'complete';
+
+/**
+ * The position after playing `uci` from `fen`, or null when the move is not
+ * legal there. Used to keep a learner's own (wrong) move on the board instead
+ * of replacing it with the move the line wanted.
+ */
+export function fenAfterUci(fen: string, uci: string): string | null {
+  if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+  try {
+    const chess = new Chess(fen);
+    const played = chess.move({
+      from: uci.slice(0, 2) as Square,
+      to: uci.slice(2, 4) as Square,
+      ...(uci[4] ? { promotion: uci[4] } : {}),
+    });
+    return played ? chess.fen() : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface ReviewSessionState {
   cards: ReviewCard[];
