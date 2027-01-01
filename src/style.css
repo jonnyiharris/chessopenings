@@ -87,6 +87,14 @@ h4 {
   padding: 32px 24px 64px;
 }
 
+/* Study screens put the board and its commentary side by side, so they opt
+   out of the wide gutter that makes the board small on a phone. */
+.app-shell.is-study {
+  width: min(1340px, 100%);
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
 .eyebrow {
   margin: 0 0 8px;
   color: var(--ink-faint);
@@ -849,10 +857,66 @@ h4 {
 }
 
 .study-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(310px, 0.92fr);
-  gap: 28px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* Board and its commentary travel together: the board never leaves the
+   screen while the explanation for this position is being read. */
+.study-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.study-stage:has(.board-comment) {
+  gap: 10px;
+}
+
+.board-comment {
+  min-width: 0;
+}
+
+.board-comment .feedback {
+  margin: 0;
+  padding: 16px 17px 17px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+.board-comment .explanation {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+}
+
+.board-comment .wrong-move-note {
+  margin-top: 10px;
+  padding: 12px 14px;
+}
+
+.board-comment .line-complete-banner {
+  margin: 12px 0 0;
+}
+
+.board-comment .button-row {
+  margin-top: 12px;
+}
+
+.board-comment .grade-block {
+  margin-top: 12px;
+}
+
+.board-comment .feedback-head {
+  gap: 10px;
+}
+
+.board-comment .source-note {
+  margin: 10px 0 0;
 }
 
 .board-column {
@@ -862,6 +926,20 @@ h4 {
   border-radius: 26px;
   background: var(--paper);
   box-shadow: var(--shadow-card);
+}
+
+/* Collapsed study chrome on phones: the header shrinks once you are working. */
+.view-top.is-compact .back-link {
+  margin-bottom: 8px;
+}
+
+.view-top.is-compact h1 {
+  font-size: 19px;
+}
+
+.view-top.is-compact .eyebrow {
+  margin-bottom: 4px;
+  font-size: 10.5px;
 }
 
 .board-host {
@@ -1741,6 +1819,48 @@ h4 {
 
 /* Responsive */
 
+/* Desktop: board left, side panel right. */
+@media (min-width: 941px) {
+  .study-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(310px, 0.92fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  /* In feedback the explanation becomes a third column so it is readable
+     without moving the board off screen. */
+  .study-stage:has(> .board-comment) {
+    display: grid;
+    grid-template-columns: auto minmax(300px, 1fr);
+    align-items: start;
+  }
+
+  .study-stage:has(> .board-comment) .board-column {
+    width: min(100%, 560px);
+  }
+}
+
+@media (max-width: 940px) {
+  .board-column {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .panel {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .board-comment {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
 @media (max-width: 940px) {
   .hero {
     grid-template-columns: 1fr;
@@ -1754,22 +1874,6 @@ h4 {
 
   .stat {
     padding: 16px 17px;
-  }
-
-  .study-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .board-column {
-    max-width: 680px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  .panel {
-    max-width: 680px;
-    width: 100%;
-    margin: 0 auto;
   }
 }
 
@@ -1881,9 +1985,63 @@ h4 {
     gap: 10px;
   }
 
+  .view-top.is-compact .view-title-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .view-top.is-compact .back-link {
+    font-size: 12.5px;
+  }
+
+  .view-top.is-compact h1 {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+
+  .view-top.is-compact .counter {
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
   .board-column {
-    padding: 10px 10px 12px;
-    border-radius: 20px;
+    padding: 8px 8px 10px;
+    border-radius: 18px;
+  }
+
+  .board-hint {
+    margin-top: 9px;
+    font-size: 11.5px;
+  }
+
+  .study-layout {
+    gap: 12px;
+  }
+
+  .study-stage {
+    gap: 10px;
+  }
+
+  .board-comment .feedback {
+    padding: 14px 15px 15px;
+    border-radius: 16px;
+  }
+
+  .board-comment .explanation,
+  .board-comment .wrong-move-note {
+    margin-top: 10px;
+    padding: 11px 13px;
+  }
+
+  .board-comment .expected-move {
+    font-size: 26px;
+  }
+
+  .board-comment .feedback-mark {
+    width: 36px;
+    height: 36px;
+    font-size: 21px;
   }
 
   .board-grid {

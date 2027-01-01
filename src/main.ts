@@ -712,6 +712,13 @@ function renderReview(view: Extract<View, { name: 'review' }>): string {
   const inFeedback = view.session.phase === 'feedback';
   const currentSide = sideName(card.side);
   const openingLabel = opening ? ` · ${escapeHtml(opening.name)}` : '';
+  const promptBlock = inFeedback
+    ? renderReviewFeedback(card, view.session)
+    : `<div class="prompt-block">
+        <h2>Find the next move</h2>
+        <p>This position comes from <strong>${escapeHtml(card.lineName)}</strong>. Make the move you have learned for <strong>${currentSide.toLowerCase()}</strong>.</p>
+        <button type="button" class="btn btn-ghost" data-action="reveal-review">Reveal answer</button>
+      </div>`;
 
   return `<header class="view-top">
     <button type="button" class="back-link" data-action="home">← Back to all openings</button>
@@ -724,26 +731,23 @@ function renderReview(view: Extract<View, { name: 'review' }>): string {
     </div>
   </header>
   <div class="study-layout">
-    <div class="board-column">
-      <div id="board-host" class="board-host"></div>
-      <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
+    <div class="study-stage">
+      <div class="board-column">
+        <div id="board-host" class="board-host"></div>
+        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
+      </div>
+      ${inFeedback ? `<div class="board-comment">${promptBlock}</div>` : ''}
     </div>
     <aside class="panel study-panel">
-      <div class="context-block">
-        <p class="eyebrow">Review card</p>
-        <h2 class="line-heading">${escapeHtml(card.lineName)}</h2>
-        <p class="muted">Move ${Math.ceil(card.ply / 2)} · ${currentSide} to move</p>
-        <button type="button" class="explore-line-link" data-action="walk-line" data-opening="${escapeHtml(card.openingId)}" data-line="${escapeHtml(card.lineId)}">Explore this line →</button>
+      <div class="study-meta">
+        <div class="context-block">
+          <p class="eyebrow">Review card</p>
+          <h2 class="line-heading">${escapeHtml(card.lineName)}</h2>
+          <p class="muted">Move ${Math.ceil(card.ply / 2)} · ${currentSide} to move</p>
+          <button type="button" class="explore-line-link" data-action="walk-line" data-opening="${escapeHtml(card.openingId)}" data-line="${escapeHtml(card.lineId)}">Explore this line →</button>
+        </div>
       </div>
-      ${
-        inFeedback
-          ? renderReviewFeedback(card, view.session)
-          : `<div class="prompt-block">
-              <h2>Find the next move</h2>
-              <p>This position comes from <strong>${escapeHtml(card.lineName)}</strong>. Make the move you have learned for <strong>${currentSide.toLowerCase()}</strong>.</p>
-              <button type="button" class="btn btn-ghost" data-action="reveal-review">Reveal answer</button>
-            </div>`
-      }
+      ${inFeedback ? '' : promptBlock}
       <div class="panel-foot">
         <button type="button" class="link-btn" data-action="home">End session</button>
         <span>Progress saves after each grade.</span>
@@ -873,30 +877,35 @@ function renderWalkthrough(view: WalkthroughView): string {
 
   return `${header}
   <div class="study-layout">
-    <div class="board-column">
-      <div id="board-host" class="board-host"></div>
-      <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
+    <div class="study-stage">
+      <div class="board-column">
+        <div id="board-host" class="board-host"></div>
+        <p class="board-hint">${inFeedback ? 'The expected move is highlighted on the board.' : 'Select a piece, then its destination square.'}</p>
+      </div>
+      ${inFeedback && move ? `<div class="board-comment">${renderWalkthroughFeedback(view, move)}</div>` : ''}
     </div>
     <aside class="panel study-panel">
-      <div class="context-block">
-        <p class="eyebrow">${escapeHtml(openingName)}</p>
-        <p class="line-summary">${escapeHtml(line.description)}</p>
-        <div class="side-toggle">
-          <span class="side-toggle-label">Practice as</span>
-          <div class="segmented" role="group" aria-label="Practice side">
-            <button type="button" class="segment ${view.learnerColor === 'white' ? 'is-active' : ''}" data-action="side" data-side="white" aria-pressed="${view.learnerColor === 'white'}">White</button>
-            <button type="button" class="segment ${view.learnerColor === 'black' ? 'is-active' : ''}" data-action="side" data-side="black" aria-pressed="${view.learnerColor === 'black'}">Black</button>
+      <div class="study-meta">
+        <div class="context-block">
+          <p class="eyebrow">${escapeHtml(openingName)}</p>
+          <p class="line-summary">${escapeHtml(line.description)}</p>
+          <div class="side-toggle">
+            <span class="side-toggle-label">Practice as</span>
+            <div class="segmented" role="group" aria-label="Practice side">
+              <button type="button" class="segment ${view.learnerColor === 'white' ? 'is-active' : ''}" data-action="side" data-side="white" aria-pressed="${view.learnerColor === 'white'}">White</button>
+              <button type="button" class="segment ${view.learnerColor === 'black' ? 'is-active' : ''}" data-action="side" data-side="black" aria-pressed="${view.learnerColor === 'black'}">Black</button>
+            </div>
           </div>
-        </div>
-        <p class="move-progress">Your moves: ${counts.found} / ${counts.total}${mistakeNote}</p>
-        <div class="walkthrough-controls">
-          <button type="button" class="btn btn-ghost btn-small" data-action="back-walkthrough" ${canStepBackWalkthrough(view.state) ? '' : 'disabled'}>← Previous move</button>
-          <button type="button" class="btn btn-ghost btn-small" data-action="restart-walkthrough">↺ Restart line</button>
+          <p class="move-progress">Your moves: ${counts.found} / ${counts.total}${mistakeNote}</p>
+          <div class="walkthrough-controls">
+            <button type="button" class="btn btn-ghost btn-small" data-action="back-walkthrough" ${canStepBackWalkthrough(view.state) ? '' : 'disabled'}>← Previous move</button>
+            <button type="button" class="btn btn-ghost btn-small" data-action="restart-walkthrough">↺ Restart line</button>
+          </div>
         </div>
       </div>
       ${
         inFeedback
-          ? renderWalkthroughFeedback(view, move)
+          ? ''
           : `<div class="prompt-block">
               <h2>Your move</h2>
               <p><strong>${learnerSide}</strong> to play. Find the next move in this line.</p>
@@ -966,7 +975,10 @@ function render(): void {
     content = renderWalkthrough(view);
   }
 
-  app!.innerHTML = `<div class="app-shell">${renderNotice()}${content}</div>`;
+  app!.innerHTML = `<div class="app-shell${view.name === 'review' || view.name === 'walkthrough' ? ' is-study' : ''}">${renderNotice()}${content}</div>`;
+  if (view.name === 'review' || view.name === 'walkthrough') {
+    app!.querySelector('.view-top')?.classList.add('is-compact');
+  }
   mountActiveBoard();
   if (view.name === 'opening') applyLineFilters();
 }
