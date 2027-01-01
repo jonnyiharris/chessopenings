@@ -3,84 +3,40 @@ import { createEngine, formatScore, scoreToBarValue, type EngineScore } from '..
 
 const DEPTH = 14;
 
-/** Where the on/off choice is remembered between visits. */
-export interface EvalPrefs {
-  load(): boolean | null;
-  save(enabled: boolean): void;
-}
-
 /**
  * Vertical evaluation bar shown beside the board.
  *
- * On by default: the bar evaluates whatever position is displayed without being
- * asked. The Eval button switches it off, and that choice is remembered. The
- * WASM engine is only downloaded the first time a bar is shown; results are
- * cached per FEN so revisiting a position is instant.
+ * Always on: whatever position the board shows is evaluated automatically. The
+ * WASM engine is downloaded the first time a bar is mounted; results are cached
+ * per FEN so revisiting a position is instant.
  */
 export class EvalBar {
   private engine: ReturnType<typeof createEngine> | null = null;
   private readonly cache = new Map<string, EngineScore>();
-  private enabled: boolean;
-  private requestId = 0;
   /** FEN the bar is currently showing, so stale results are ignored. */
   private shownFen: string | null = null;
   private root: HTMLElement | null = null;
   private fill: HTMLElement | null = null;
   private label: HTMLElement | null = null;
   private meta: HTMLElement | null = null;
-  private toggle: HTMLButtonElement | null = null;
 
-  constructor(
-    private readonly onStateChange: () => void,
-    private readonly prefs: EvalPrefs,
-  ) {
-    // On unless the learner has explicitly switched it off before.
-    this.enabled = this.prefs.load() ?? true;
-  }
-
-  get isEnabled(): boolean {
-    return this.enabled;
-  }
-
-  mount(root: HTMLElement, toggle: HTMLButtonElement, orientation: Color, fen?: string): void {
+  mount(root: HTMLElement, orientation: Color, fen?: string): void {
     this.root = root;
-    this.toggle = toggle;
     this.fill = root.querySelector<HTMLElement>('[data-eval-fill]');
     this.label = root.querySelector<HTMLElement>('[data-eval-label]');
     this.meta = root.querySelector<HTMLElement>('[data-eval-meta]');
     root.dataset.orientation = orientation;
-    this.syncToggle();
     if (fen) this.shownFen = fen;
 
-    // Restore whatever is already known for this position instead of a blank bar.
-    if (!this.enabled) {
-      this.paintIdle();
-      return;
-    }
+    // Restore whatever is already known for this position instead of flickering.
     const known = fen ? this.cache.get(fen) : undefined;
     if (known) this.paint(known);
     else this.paintPending();
   }
 
-  togglePower(): void {
-    this.enabled = !this.enabled;
-    if (!this.enabled) {
-      this.requestId += 1;
-      this.shownFen = null;
-      this.engine?.cancel();
-    }
-    // Remember the choice so a deliberately switched-off bar stays off.
-    try {
-      this.prefs.save(this.enabled);
-    } catch {
-      // A storage backend that refuses writes just means no remembered choice.
-    }
-    this.onStateChange();
-  }
-
-  /** Evaluate `fen` if the bar is on. Cheap and safe to call on every render. */
+  /** Evaluate `fen`. Cheap and safe to call on every render. */
   async evaluate(fen: string): Promise<void> {
-    if (!this.enabled || !this.fill) return;
+    if (!this.fill) return;
 
     const cached = this.cache.get(fen);
     if (cached) {
@@ -101,44 +57,19 @@ export class EvalBar {
       if (this.shownFen !== fen) return;
       this.paint(score);
     } catch {
-      // Superseded or cancelled requests are expected; only real failures show.
+      // Superseded requests are expected; only real failures show.
       if (this.shownFen !== fen) return;
       this.paintError();
     }
   }
 
   /** Re-attach to a freshly rendered DOM (the app re-renders innerHTML). */
-  reattach(root: HTMLElement, toggle: HTMLButtonElement, fen: string): void {
+  reattach(root: HTMLElement, fen: string): void {
     const orientation = (root.dataset.orientation as Color | undefined) ?? 'white';
-    this.mount(root, toggle, orientation);
+    this.mount(root, orientation, fen);
     const known = this.cache.get(fen);
     if (known) this.paint(known);
-    else if (this.enabled) {
-      this.paintPending();
-      void this.evaluate(fen);
-    } else {
-      this.paintIdle();
-    }
-  }
-
-  private syncToggle(): void {
-    if (!this.toggle) return;
-    this.toggle.classList.toggle('is-on', this.enabled);
-    this.toggle.setAttribute('aria-pressed', String(this.enabled));
-    this.toggle.title = this.enabled ? 'Turn the engine evaluation off' : 'Turn the engine evaluation on';
-    const text = this.toggle.querySelector<HTMLElement>('[data-eval-toggle-text]');
-    if (text) text.textContent = this.enabled ? 'Eval on' : 'Eval off';
-  }
-
-  private paintIdle(): void {
-    this.fill?.style.setProperty('--eval-fill', '50%');
-    if (this.label) {
-      this.label.textContent = '—';
-      this.label.hidden = false;
-      this.label.dataset.leader = 'equal';
-    }
-    if (this.meta) this.meta.textContent = 'off';
-    this.root?.classList.remove('is-thinking');
+    else void this.evaluate(fen);
   }
 
   private paintPending(): void {
