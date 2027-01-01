@@ -923,6 +923,18 @@ h4 {
   color: #22614f;
 }
 
+.send-note {
+  margin: 10px 0 0;
+  color: var(--ink-faint);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.send-done {
+  color: #22614f;
+  font-weight: 650;
+}
+
 /* Study views */
 
 .view-top {

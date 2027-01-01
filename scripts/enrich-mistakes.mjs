@@ -232,17 +232,64 @@ function legalSan(fen, uci) {
   }
 }
 
+/**
+ * Accept a single export file (from the Download button) or a directory of
+ * submissions (from the Send log button). Records are merged, keeping the
+ * highest repeat count for the same position and move, since the same mistake
+ * can appear in several submissions.
+ */
+async function loadMistakes(target) {
+  const resolved = path.resolve(target);
+  const stat = await fs.stat(resolved);
+  const files = stat.isDirectory()
+    ? (await fs.readdir(resolved))
+        .filter((name) => name.endsWith('.json'))
+        .sort()
+        .map((name) => path.join(resolved, name))
+    : [resolved];
+
+  const merged = new Map();
+  for (const file of files) {
+    let parsed;
+    try {
+      parsed = JSON.parse(await fs.readFile(file, 'utf8'));
+    } catch (error) {
+      console.warn(`· skipping unreadable ${path.basename(file)}: ${error.message}`);
+      continue;
+    }
+    const records = Array.isArray(parsed?.mistakes) ? parsed.mistakes : [];
+    for (const record of records) {
+      if (!record?.lineId || !record?.attemptUci || !Number.isInteger(record?.ply)) continue;
+      const key = `${record.lineId}#${record.ply}:${String(record.attemptUci).toLowerCase()}`;
+      const existing = merged.get(key);
+      // Keep the record with the most plays, and the latest timestamp.
+      if (!existing) {
+        merged.set(key, { ...record, count: record.count ?? 1 });
+        continue;
+      }
+      const latest = (record.lastSeenAt ?? '') > (existing.lastSeenAt ?? '') ? record : existing;
+      merged.set(key, {
+        ...latest,
+        count: Math.max(existing.count ?? 1, record.count ?? 1),
+      });
+    }
+  }
+
+  return [...merged.values()]
+    .sort((a, b) => String(b.lastSeenAt ?? '').localeCompare(String(a.lastSeenAt ?? '')))
+    .slice(0, 200);
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.file) {
-    console.error('Usage: node scripts/enrich-mistakes.mjs <mistakes-export.json> [--llm] [--dry-run]');
+    console.error('Usage: node scripts/enrich-mistakes.mjs <file-or-dir> [--llm] [--dry-run] [--limit=N]');
     process.exit(2);
   }
 
-  const exported = JSON.parse(await fs.readFile(path.resolve(args.file), 'utf8'));
-  const mistakes = (exported.mistakes ?? []).slice(0, args.limit);
+  const mistakes = await loadMistakes(args.file);
   if (mistakes.length === 0) {
-    console.log('No mistakes in that export.');
+    console.log('No mistakes in that input.');
     return;
   }
 

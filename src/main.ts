@@ -76,6 +76,10 @@ const loadedMistakes = loadMistakeLog(storage);
 let mistakeLog: MistakeLog = loadedMistakes.log;
 if (loadedMistakes.warning) notice = [notice, loadedMistakes.warning].filter(Boolean).join(' ');
 
+/** Upload state for the explicit "Send log" action. */
+let sendingMistakes = false;
+let sentMistakeCount = 0;
+
 /** Engine evaluation of whatever the board is showing. Always on. */
 const evalBar = new EvalBar();
 
@@ -792,6 +796,42 @@ function mistakeHasNote(record: MistakeRecord): boolean {
   return false;
 }
 
+/** Send the log to the server. Only ever called from the learner's own tap. */
+async function sendMistakes(): Promise<void> {
+  const payload = exportMistakes(mistakeLog);
+  if (payload.mistakes.length === 0) {
+    notice = 'There are no recorded mistakes to send yet.';
+    render();
+    return;
+  }
+  if (!window.confirm(`Send ${payload.mistakes.length} recorded mistake(s) to the trainer's server so their explanations can be improved?`)) {
+    return;
+  }
+
+  sendingMistakes = true;
+  render();
+  try {
+    const response = await fetch('api/mistakes', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(`Server replied ${response.status}`);
+    }
+    const result = (await response.json()) as { saved?: string };
+    sentMistakeCount = payload.mistakes.length;
+    notice = result.saved
+      ? `Sent ${payload.mistakes.length} mistake(s) — stored as ${result.saved}.`
+      : `Sent ${payload.mistakes.length} mistake(s).`;
+  } catch (error) {
+    notice = `Could not send the log: ${error instanceof Error ? error.message : 'network error'}. You can still export it to a file.`;
+  } finally {
+    sendingMistakes = false;
+    render();
+  }
+}
+
 function downloadMistakes(): void {
   const payload = exportMistakes(mistakeLog);
   if (payload.mistakes.length === 0) {
@@ -883,9 +923,18 @@ function renderMistakes(): string {
             app's notes for these exact positions — the next time you play one, you will see why it falls short.
           </p>
           <div class="button-row">
-            <button type="button" class="btn btn-primary" data-action="export-mistakes">Export log</button>
+            <button type="button" class="btn btn-primary" data-action="send-mistakes" ${sendingMistakes ? 'disabled' : ''}>
+              ${sendingMistakes ? 'Sending…' : 'Send log'}
+            </button>
+            <button type="button" class="btn btn-secondary" data-action="export-mistakes">Download instead</button>
             <button type="button" class="btn btn-danger btn-small" data-action="clear-mistakes">Clear log</button>
           </div>
+          <p class="send-note">
+            Nothing is sent on its own. <strong>Send log</strong> asks for confirmation, then posts this
+            device's mistakes to the trainer's own server so explanations can be written for them —
+            nothing else is included (no times of day, no other browsing data).
+            ${sentMistakeCount > 0 ? `<br><span class="send-done">Last send: ${sentMistakeCount} mistake(s).</span>` : ''}
+          </p>
         </div>
         <ul class="mistake-list">${rows}</ul>
       </section>
@@ -1439,6 +1488,9 @@ app.addEventListener('click', (event) => {
       break;
     case 'export-mistakes':
       downloadMistakes();
+      break;
+    case 'send-mistakes':
+      void sendMistakes();
       break;
     case 'clear-mistakes': {
       const confirmed = window.confirm(
