@@ -1290,6 +1290,12 @@ h4 {
   box-shadow: inset 0 0 0 5px rgba(238, 180, 63, 0.94);
 }
 
+/* The move the opponent has just played, so it does not vanish unremarked. */
+.is-highlight-last-move.is-highlight-from,
+.is-highlight-last-move.is-highlight-to {
+  box-shadow: inset 0 0 0 4px rgba(58, 106, 148, 0.8);
+}
+
 /* The move the learner actually played, drawn as the problem to fix. */
 .is-highlight-mistake.is-highlight-from,
 .is-highlight-mistake.is-highlight-to {

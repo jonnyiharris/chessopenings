@@ -50,6 +50,7 @@ import {
   createWalkthrough,
   currentWalkthroughMove,
   learnerMoveCounts,
+  previousWalkthroughMove,
   retryWalkthrough,
   revealWalkthrough,
   stepBackWalkthrough,
@@ -1466,13 +1467,23 @@ function mountActiveBoard(): void {
     } else if (view.commentFocus === 'opponent' && view.lastMove?.replyExplanation) {
       commentSquares = extractSquareRefs(view.lastMove.replyExplanation);
     }
+    // While the learner is on the clock, mark the move the opponent just made:
+    // it is already on the board, so without this it appears from nowhere.
+    const previousMove = inFeedback ? undefined : previousWalkthroughMove(view.state);
+
     mountBoard(host, {
       fen: walkthroughBoardFen(view.state),
       orientation: view.learnerColor,
       interactive: !inFeedback,
-      // Highlight the problem move the learner played, not the one they missed.
-      highlightUci: inFeedback && move ? (showingWrongMove ? view.state.attemptUci : move.uci) : null,
-      highlightVariant: showingWrongMove ? 'mistake' : 'expected',
+      // In feedback, highlight the problem move the learner played rather than
+      // the one they missed.
+      highlightUci:
+        inFeedback && move
+          ? showingWrongMove
+            ? view.state.attemptUci
+            : move.uci
+          : (previousMove?.uci ?? null),
+      highlightVariant: inFeedback ? (showingWrongMove ? 'mistake' : 'expected') : 'last-move',
       commentSquares: [...new Set(commentSquares)],
       onMove: handleWalkthroughMove,
     });

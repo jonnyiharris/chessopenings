@@ -34,10 +34,11 @@ export interface BoardOptions {
   interactive: boolean;
   highlightUci?: string | null;
   /**
-   * How to colour `highlightUci`: the move the line wants, or the wrong move the
-   * learner actually played (drawn as a problem to fix).
+   * How to colour `highlightUci`: the move the line wants, the wrong move the
+   * learner actually played (drawn as a problem to fix), or the move the
+   * opponent has just played.
    */
-  highlightVariant?: 'expected' | 'mistake';
+  highlightVariant?: 'expected' | 'mistake' | 'last-move';
   commentSquares?: string[];
   onMove: (uci: string) => void;
 }
@@ -58,7 +59,12 @@ export function mountBoard(container: HTMLElement, options: BoardOptions): void 
 
   const highlightFrom = options.highlightUci?.slice(0, 2) ?? null;
   const highlightTo = options.highlightUci?.slice(2, 4) ?? null;
-  const highlightTone = options.highlightVariant === 'mistake' ? 'mistake' : 'expected';
+  const highlightTone =
+    options.highlightVariant === 'mistake'
+      ? 'mistake'
+      : options.highlightVariant === 'last-move'
+        ? 'last-move'
+        : 'expected';
   const commentSquares = new Set(
     (options.commentSquares ?? []).filter((square) => /^[a-h][1-8]$/.test(square)),
   );

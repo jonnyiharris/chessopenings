@@ -3,8 +3,10 @@ import { buildBranchTree, makeRng, nodeAt, optionsAt } from '../src/lib/branch-w
 import {
   advanceWalkthrough,
   createBranchWalk,
+  createWalkthrough,
   currentWalkthroughMove,
   learnerMoveCounts,
+  previousWalkthroughMove,
   stepBackWalkthrough,
   submitWalkthroughAttempt,
 } from '../src/lib/walkthrough-session';
@@ -146,6 +148,26 @@ describe('branch walk', () => {
     const one = play(createBranchWalk(splitOnOpponentMove(), 'white', 42), 'e2e4');
     const two = play(createBranchWalk(splitOnOpponentMove(), 'white', 42), 'e2e4');
     expect(one.line.moves.map((m) => m.san)).toEqual(two.line.moves.map((m) => m.san));
+  });
+});
+
+describe('previousWalkthroughMove', () => {
+  it('reports the opponent reply, which the board marks while the learner is on the clock', () => {
+    const state = play(createBranchWalk(splitOnOpponentMove(), 'white', 11), 'e2e4');
+    const previous = previousWalkthroughMove(state);
+    expect(previous).toBeDefined();
+    expect(previous?.side).toBe('b');
+    expect(['e5', 'c5']).toContain(previous?.san);
+  });
+
+  it('has nothing to mark before the first move', () => {
+    expect(previousWalkthroughMove(createBranchWalk(splitOnOpponentMove(), 'white', 11))).toBeUndefined();
+  });
+
+  it('also reports the reply in a single-line walkthrough', () => {
+    const single = createWalkthrough(splitOnLearnerMove()[0], 'white');
+    const afterE4 = advanceWalkthrough(submitWalkthroughAttempt(single, 'e2e4'));
+    expect(previousWalkthroughMove(afterE4)?.san).toBe('e5');
   });
 });
 

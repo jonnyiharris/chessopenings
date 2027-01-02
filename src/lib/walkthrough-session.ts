@@ -338,6 +338,17 @@ export function stepBackWalkthrough(state: WalkthroughState): WalkthroughState {
   };
 }
 
+/**
+ * The move immediately before the pending one — normally the opponent's reply,
+ * which the board already shows as played. The board marks it so it does not
+ * appear from nowhere.
+ */
+export function previousWalkthroughMove(state: WalkthroughState): MoveRecord | undefined {
+  const fromIndex = state.phase === 'complete' ? state.line.moves.length : state.index;
+  if (fromIndex <= 0) return undefined;
+  return state.line.moves[fromIndex - 1];
+}
+
 export function learnerMoveCounts(state: WalkthroughState): { found: number; total: number } {
   const learnerSide = sideForColor(state.learnerColor);
   const previous = state.line.moves
