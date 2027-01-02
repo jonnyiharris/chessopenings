@@ -228,72 +228,35 @@ const PIECE_WORDS = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen'
  * find the first central pawn push anywhere in the engine's continuation and
  * credit the move with it, which is not a relationship the data supports.
  */
-function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tryMove, replyToAttempt, replyToLine, material }) {
-  const sentences = [];
+function composeExplanation({ attemptSan, expectedSan, attemptFacts, lineFacts, attemptPlan, linePlan, tryMove, replyToAttempt, replyToLine, material }) {
+  const concessions = findConcessions({
+    attemptSan,
+    expectedSan,
+    attemptFacts,
+    lineFacts,
+    replyToAttempt,
+    replyToLine,
+    material,
+    attemptPlan,
+    linePlan,
+    tryMove,
+  });
 
-  const breakAfterLine = linePlan.firstCentralPush;
-  const breakAfterAttempt = attemptPlan.firstCentralPush;
-  const lineOwn = linePlan.own.slice(0, 4).map((move) => move.san).join(', ');
-  const attemptOwn = attemptPlan.own.slice(0, 4).map((move) => move.san).join(', ');
-
-  // A concrete, checkable consequence beats any talk about plans: if the
-  // engine's immediate answer to the learner's move is a capture, that is the
-  // most useful thing to say, and it is a fact rather than an inference.
-  if (replyToAttempt?.captured) {
-    const taken = PIECE_WORDS[replyToAttempt.captured] ?? 'piece';
-    sentences.push(`After ${attemptSan} the engine answers ${replyToAttempt.san}, taking the ${taken} on ${replyToAttempt.to}.`);
-    const sameCapture = Boolean(replyToLine?.captured) && replyToLine.captured === replyToAttempt.captured;
-    if (sameCapture) {
-      sentences.push(`The line's answer is ${replyToLine.san} as well, so that capture is there either way.`);
-    } else if (!replyToLine?.captured) {
-      sentences.push(`After ${expectedSan} the answer is ${replyToLine ? replyToLine.san : 'not that'}, and nothing is taken.`);
-    } else {
-      const lineTaken = PIECE_WORDS[replyToLine.captured] ?? 'piece';
-      sentences.push(`The line allows a capture too (${replyToLine.san}), but of a ${lineTaken} rather than a ${taken}.`);
-    }
-    if (tryMove && tryMove.san === expectedSan) {
-      sentences.push(`The engine plays ${expectedSan} next regardless.`);
-    }
-    const matLine = material && Math.abs(material.swing) >= 1
-      ? `A few moves later the two continuations differ by ${Math.abs(material.swing)} in ${material.swing > 0 ? "White's" : "Black's"} favour.`
-      : null;
-    if (matLine) sentences.push(matLine);
-    return { text: sentences.join(' '), verdict: sameCapture ? 'leaves-line' : 'falls-short' };
+  // Nothing measurable is worse: say that, rather than padding with neutral
+  // description of both moves.
+  if (concessions.length === 0) {
+    return {
+      text: `Nothing measurable is worse after ${attemptSan}: material and the plan come out the same as after ${expectedSan}, so this leaves the line rather than damaging your position.`,
+      verdict: 'leaves-line',
+      concessions,
+    };
   }
 
-  // Otherwise report the two continuations as they are. No causal verbs: a
-  // central push appearing later in a variation is not evidence that the move
-  // was played to make it possible, and saying so produced notes like
-  // "O-O prepares c5" that read as confident nonsense.
-  if (breakAfterLine) {
-    sentences.push(`The line's plan after ${expectedSan} runs ${lineOwn}${lineOwn ? ', ' : ''}with ${breakAfterLine.san} as its central break.`);
-  } else if (lineOwn) {
-    sentences.push(`The line's plan after ${expectedSan} runs ${lineOwn}, with no central pawn break in it.`);
-  }
-
-  const samePlanAsLine =
-    Boolean(breakAfterAttempt) && Boolean(breakAfterLine) && breakAfterAttempt.san === breakAfterLine.san;
-
-  if (samePlanAsLine) {
-    sentences.push(`After ${attemptSan} the plan still contains ${breakAfterAttempt.san}, so the position is not worse — what you leave behind is the line itself.`);
-  } else if (breakAfterAttempt) {
-    sentences.push(`After ${attemptSan} the plan turns on ${breakAfterAttempt.san}${attemptOwn ? ` and runs ${attemptOwn}` : ''}, a different structure from the line's.`);
-  } else if (attemptOwn) {
-    sentences.push(`After ${attemptSan} the plan runs ${attemptOwn}, with no central pawn break in it.`);
-  }
-
-  if (tryMove && tryMove.san === expectedSan) {
-    sentences.push(`The engine plays ${expectedSan} next regardless.`);
-  }
-
-  // Material is appended centrally after the final text is chosen, so there is
-  // exactly one place that can state it and it cannot be said twice or backwards.
-
-  // The verdict decides the heading in the app, so the label cannot contradict
-  // the note: a move that keeps the plan is a departure from the line, not a
-  // mistake, and must not be presented as one.
-  const verdict = samePlanAsLine ? 'leaves-line' : 'falls-short';
-  return { text: sentences.join(' '), verdict };
+  // Lead with the most concrete concession; three is plenty for a study note.
+  const parts = concessions
+    .slice(0, 3)
+    .map((c, index) => describeConcession(c, attemptSan, expectedSan, index === 0));
+  return { text: parts.join(' '), verdict: 'falls-short', concessions };
 }
 
 /**
@@ -514,6 +477,122 @@ function materialAhead(fen, pvMoves, plies = 8) {
 }
 
 
+/**
+ * Work out what the played move concedes *relative to the line's move*.
+ *
+ * The note used to describe both moves symmetrically, which read like a summary
+ * of the engine output. What a learner needs is the asymmetry: the things that
+ * are worse after their move than after the correct one. Each concession is a
+ * measured comparison, so the list is ordered by how concrete it is.
+ */
+function findConcessions({ attemptSan, expectedSan, attemptFacts, lineFacts, replyToAttempt, replyToLine, material, attemptPlan, linePlan, tryMove }) {
+  const out = [];
+
+  // 1. Material that is actually gone a few moves later.
+  if (typeof material?.delta === 'number' && material.delta > 0) {
+    out.push({ type: 'material', amount: material.delta, line: material.lineMoves });
+  }
+
+  // 2. The engine captures something straight away, and does not after the line's move.
+  if (replyToAttempt?.captured && !replyToLine?.captured) {
+    out.push({
+      type: 'capture',
+      san: replyToAttempt.san,
+      piece: PIECE_NAME[replyToAttempt.captured] ?? 'piece',
+      square: replyToAttempt.to,
+    });
+  }
+
+  // 3. A piece left attacked with no defender, where the line's move does not.
+  const hangingAfterAttempt = attemptFacts?.after?.attacked && !attemptFacts.after.defended;
+  const hangingAfterLine = lineFacts?.after?.attacked && !lineFacts.after.defended;
+  if (hangingAfterAttempt && !hangingAfterLine) {
+    out.push({
+      type: 'hanging',
+      piece: attemptFacts.piece,
+      square: attemptFacts.to,
+      attackers: attemptFacts.after.attackers,
+    });
+  }
+
+  // 4. The line keeps a central break that the played move gives up.
+  if (linePlan?.firstCentralPush && !attemptPlan?.firstCentralPush) {
+    out.push({ type: 'no-break', breakSan: linePlan.firstCentralPush.san });
+  }
+
+  // 5. The engine simply plays the line's move next, so the move cost a tempo.
+  if (tryMove?.san === expectedSan) {
+    out.push({ type: 'tempo', san: expectedSan });
+  }
+
+  // Overlapping concessions describe the same event: if the engine simply takes
+  // the piece, that *is* the loss, so the hanging/material restatements are
+  // dropped rather than repeating it three times.
+  if (out.some((c) => c.type === 'capture')) {
+    return out.filter((c) => c.type !== 'hanging' && c.type !== 'material');
+  }
+  return out;
+}
+
+/** Sentences for each concession, most concrete first. Nothing inferred. */
+function describeConcession(concession, attemptSan, expectedSan, isFirst = true) {
+  switch (concession.type) {
+    case 'material':
+      return `Following the engine's own line, ${attemptSan} ends ${concession.amount} of material worse for you than ${expectedSan} does.`;
+    case 'capture':
+      return `The engine answers ${attemptSan} by taking your ${concession.piece} on ${concession.square} with ${concession.san}; after ${expectedSan} that capture is not available.`;
+    case 'hanging':
+      return `After ${attemptSan} your ${concession.piece} on ${concession.square} is left attacked with no defender, because the move does nothing about ${concession.attackers.map((a) => `the ${a.piece} on ${a.from}`).join(' and ')}.`;
+    case 'no-break':
+      return isFirst
+        ? `${attemptSan} gives up the ${concession.breakSan} break that ${expectedSan} keeps available, leaving no central pawn push in the plan.`
+        : `It also gives up the ${concession.breakSan} break that ${expectedSan} keeps available, leaving no central pawn push in the plan.`;
+    case 'tempo':
+      return isFirst
+        ? `The engine plays ${expectedSan} next anyway, so ${attemptSan} costs a tempo.`
+        : `The engine plays ${expectedSan} next anyway, so the move costs a tempo as well.`;
+    default:
+      return '';
+  }
+}
+
+/**
+ * A fact sheet containing only the concessions, for the model to phrase.
+ *
+ * Deliberately not a description of both moves: the model was summarising the
+ * whole comparison because that is what it was given. Given only the ways the
+ * played move is worse, it has nothing to summarise but the damage.
+ */
+function buildConcessionFactSheet({ attemptSan, expectedSan, attemptFacts, lineFacts, concessions }) {
+  const lines = [];
+  lines.push(`THE MOVE PLAYED: ${attemptSan} (${attemptFacts.piece}, ${attemptFacts.from} to ${attemptFacts.to})`);
+  lines.push(`THE LINE'S MOVE: ${expectedSan} (${lineFacts.piece}, ${lineFacts.from} to ${lineFacts.to})`);
+  lines.push('');
+  lines.push('WHAT THE MOVE PLAYED CONCEDES, MEASURED AGAINST THE LINE:');
+  for (const concession of concessions) {
+    switch (concession.type) {
+      case 'material':
+        lines.push(`  - ${concession.amount} of material ends up gone for the player, following the engine's own continuation.`);
+        break;
+      case 'capture':
+        lines.push(`  - the engine answers by taking the player's ${concession.piece} on ${concession.square}, with ${concession.san}.`);
+        break;
+      case 'hanging':
+        lines.push(`  - the player's ${concession.piece} on ${concession.square} is left attacked with no defender, by ${concession.attackers.map((a) => `the ${a.piece} on ${a.from}`).join(' and ')}.`);
+        break;
+      case 'no-break':
+        lines.push(`  - the central pawn break ${concession.breakSan} that the line keeps is given up; no central pawn push remains in the plan.`);
+        break;
+      case 'tempo':
+        lines.push(`  - the engine plays ${concession.san} next anyway, so a tempo is lost.`);
+        break;
+      default:
+        break;
+    }
+  }
+  return lines.join('\n');
+}
+
 /** SAN-looking tokens, so prose can be checked against the moves that exist. */
 function sanTokens(text) {
   return (text.match(/\b(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)[+#]?/g) ?? [])
@@ -578,6 +657,12 @@ function validateGroundedNote(text, allowed) {
   if (!allowed.sans.size || !namesPlayed) {
     problems.push('does not name the move that was played');
   }
+  // Every concession in the sheet must survive into the prose.
+  for (const token of allowed.required ?? []) {
+    if (!text.toLowerCase().includes(token.toLowerCase())) {
+      problems.push(`drops the concession "${token}"`);
+    }
+  }
   return problems;
 }
 /**
@@ -605,13 +690,13 @@ async function rewriteGrounded(factSheet, attemptSan, expectedSan) {
   if (!apiKey) throw new Error('no LLM API key configured');
 
   const system = [
-    'You write short chess notes for a club player, based ONLY on a fact sheet you are given.',
+    'You write short chess notes for a club player. You are given the ways the played move is WORSE than the line\'s move.',
     'Rules:',
-    '- Use only the facts in the sheet. Never add a move, square, piece or threat that is not there.',
-    '- Say only: which piece moved and where, whether it was attacked and defended before and after,',
-    '  what the engine replies and whether it captures, and whether the follow-up plan contains a central pawn push.',
+    '- Rephrase only those concessions. Mention every single one of them; add nothing else.',
+    '- Do not describe the position in general, and do not describe what is good about either move.',
+    '- Never add a move, square, piece or threat that is not in the sheet.',
     '- Do not use vague positional words such as develops, controls, blocks, supports, active, pressure.',
-    '- Do not mention evaluation numbers, pawn counts, points, or material - that is added separately.',
+    '- Do not mention material, numbers, pawn counts or points - that is added separately.',
     '- Do not say a move "prepares" or "unlocks" anything.',
     '- Two or three sentences, plain prose, no preamble, no bullet points, no quotation marks.',
   ].join('\n');
@@ -828,9 +913,15 @@ async function main() {
       delta: (lineAhead.endBalance - attemptAhead.endBalance) * moverSign,
     };
 
-    const { text: facts, verdict } = composeExplanation({
+    // Board facts for both moves: attacker/defender counts and what each move does.
+    const attemptFacts = moveFacts(mistake.fenBefore, mistake.attemptUci);
+    const lineFacts = moveFacts(move.fenBefore, move.uci);
+
+    const { text: facts, verdict, concessions } = composeExplanation({
       attemptSan: attempt.san,
       expectedSan: mistake.expectedSan || move.san,
+      attemptFacts,
+      lineFacts,
       attemptPlan,
       linePlan,
       replyToAttempt: firstReply(attempt.fenAfter, after.pv),
@@ -839,25 +930,27 @@ async function main() {
       material,
     });
 
-    // The board facts the model is allowed to use, and the sets the validator
-    // checks its prose against.
-    const attemptFacts = moveFacts(mistake.fenBefore, mistake.attemptUci);
-    const lineFacts = moveFacts(move.fenBefore, move.uci);
     let explanation = facts;
     let source = 'plan';
-    if (args.llm && attemptFacts && lineFacts) {
+    // The prose rewrite is OFF by default. Given a short concession list the
+    // model kept padding it with invented reasons — "weakens the king's
+    // shelter", "fails to prevent a pawn advancing to d4" — which no word list
+    // reliably catches. The deterministic concession sentences say the same
+    // thing precisely, so they are what ships. Set LLM_PROSE=1 to try the
+    // rewrite, which is still validated and still falls back.
+    if (args.llm && process.env.LLM_PROSE === '1' && attemptFacts && lineFacts) {
       const replyA = firstReply(attempt.fenAfter, after.pv);
       const replyL = firstReply(move.fenAfter, inLine.pv);
-      const factSheet = buildFactSheet({
+      // Material is excluded from the sheet: the counted comparison is appended
+      // by deterministic code, because the model keeps inverting it.
+      const proseConcessions = concessions.filter((c) => c.type !== 'material');
+      const materialConcession = concessions.find((c) => c.type === 'material');
+      const factSheet = buildConcessionFactSheet({
+        attemptSan: attempt.san,
+        expectedSan: mistake.expectedSan || move.san,
         attemptFacts,
         lineFacts,
-        replyToAttempt: replyA,
-        replyToLine: replyL,
-        linePlan,
-        attemptPlan,
-        moveNumber: Math.ceil(mistake.ply / 2),
-        sideToMove: mistake.fenBefore.split(' ')[1],
-        material,
+        concessions: proseConcessions,
       });
       const allowedSans = new Set([
         attempt.san,
@@ -870,32 +963,34 @@ async function main() {
       const allowedPieceSquares = pieceSquaresFor([mistake.fenBefore, attempt.fenAfter, move.fenAfter]);
       try {
         const drafted = await rewriteGrounded(factSheet, attempt.san, mistake.expectedSan || move.san);
+        // The draft must carry the concessions it was given, or it has dropped
+        // the point of the note.
+        const required = [];
+        for (const concession of proseConcessions) {
+          if (concession.type === 'capture') required.push(concession.san);
+          if (concession.type === 'hanging') required.push(`${concession.piece} on ${concession.square}`);
+          if (concession.type === 'no-break') required.push(concession.breakSan);
+        }
         const issues = validateGroundedNote(drafted, {
           sans: allowedSans,
           pieceSquares: allowedPieceSquares,
           attemptSan: attempt.san,
-          // Only a real, counted difference may be quoted, and the direction
-          // must match: delta > 0 means the move played was the worse one.
-          material: Math.abs(material.delta) >= 1 ? Math.abs(material.delta) : 0,
-          materialDelta: material.delta,
+          material: 0,
+          materialDelta: 0,
+          required,
         });
         if (issues.length) {
           console.warn(`  rejected LLM note for ${attempt.san}: ${issues.join('; ')}`);
           if (process.env.LLM_DEBUG) console.warn(`    draft was: ${drafted}`);
         } else {
-          explanation = drafted;
+          explanation = materialConcession
+            ? `${drafted} ${describeConcession(materialConcession, attempt.san, mistake.expectedSan || move.san)}`
+            : drafted;
           source = 'plan+llm';
         }
       } catch (error) {
         console.warn(`  LLM unavailable (${error.message}); keeping the generated note.`);
       }
-    }
-
-    // The counted material comparison is appended once, from the measured
-    // values, so it cannot be stated backwards or twice.
-    if (Math.abs(material.delta) >= 1) {
-      const direction = material.delta > 0 ? 'worse' : 'better';
-      explanation = `${explanation} Looking a few moves ahead, the move played leaves you ${Math.abs(material.delta)} ${direction} off in material than the line's move does.`;
     }
 
     added.push({
