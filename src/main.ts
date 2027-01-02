@@ -45,6 +45,7 @@ import { newScheduleCard, reviewSchedule, type Grade } from './lib/scheduler';
 import {
   advanceWalkthrough,
   canStepBackWalkthrough,
+  createBranchWalk,
   isShowingWrongAttempt,
   createWalkthrough,
   currentWalkthroughMove,
@@ -293,6 +294,32 @@ function startWalkthrough(openingId: string, lineIds: string[]): void {
 }
 
 /**
+ * Walk the whole opening as one branching game rather than line by line.
+ *
+ * Shared opening moves are played once; where the repertoire splits, the
+ * learner picks at their own moves and the opponent picks at random, so a
+ * single walk can reach any of the lines.
+ */
+function startBranchWalkthrough(openingId: string): void {
+  const opening = getOpening(openingId);
+  if (!opening || opening.lines.length === 0) return;
+  const colour = opening.lines[0].learnerColor;
+  view = {
+    name: 'walkthrough',
+    openingId,
+    lineIds: opening.lines.map((line) => line.id),
+    lineIndex: 0,
+    learnerColor: colour,
+    state: createBranchWalk(opening.lines, colour, Date.now(), opening.name),
+    results: [],
+    lastMove: null,
+    lineComplete: false,
+    commentFocus: null,
+  };
+  render();
+}
+
+/**
  * Record that the learner has actually moved in a position. This is what lets
  * its card into spaced review — nothing else does.
  */
@@ -463,6 +490,20 @@ function handleBackWalkthrough(): void {
 function handleRestartWalkthrough(): void {
   if (view.name !== 'walkthrough') return;
   const line = view.state.line;
+  if (view.state.branch) {
+    const opening = getOpening(view.openingId);
+    if (opening) {
+      view = {
+        ...view,
+        state: createBranchWalk(opening.lines, view.learnerColor, Date.now(), opening.name),
+        lastMove: null,
+        lineComplete: false,
+        commentFocus: null,
+      };
+      render();
+      return;
+    }
+  }
   view = {
     ...view,
     state: createWalkthrough(line, view.learnerColor),
@@ -551,6 +592,21 @@ function handleNextLine(): void {
 function handleSide(side: Color): void {
   if (view.name !== 'walkthrough') return;
   const line = view.state.line;
+  if (view.state.branch) {
+    const opening = getOpening(view.openingId);
+    if (opening) {
+      view = {
+        ...view,
+        learnerColor: side,
+        state: createBranchWalk(opening.lines, side, Date.now(), opening.name),
+        lastMove: null,
+        lineComplete: false,
+        commentFocus: null,
+      };
+      render();
+      return;
+    }
+  }
   view = {
     ...view,
     learnerColor: side,
@@ -669,7 +725,7 @@ function renderOpeningView(view: Extract<View, { name: 'opening' }>): string {
         <p class="opening-detail-description">${escapeHtml(opening.description)}</p>
       </div>
       <div class="opening-detail-actions">
-        <button type="button" class="btn btn-primary" data-action="walk-opening" data-opening="${escapeHtml(opening.id)}">Walk all lines</button>
+        <button type="button" class="btn btn-primary" data-action="walk-opening" data-opening="${escapeHtml(opening.id)}">Walk the branches</button>
         <button type="button" class="btn btn-secondary" data-action="review-opening" data-opening="${escapeHtml(opening.id)}" ${openingDue.length === 0 ? 'disabled' : ''}>${dueLabel}</button>
       </div>
     </div>
@@ -1288,7 +1344,11 @@ function renderWalkthrough(view: WalkthroughView): string {
         <p class="eyebrow">${escapeHtml(openingName)} · Guided walkthrough</p>
         <h1>${escapeHtml(line.name)}</h1>
       </div>
-      <span class="counter">Line ${view.lineIndex + 1}<span class="counter-sep">/</span>${view.lineIds.length}</span>
+      <span class="counter">${
+        view.state.branch
+          ? 'All lines'
+          : `Line ${view.lineIndex + 1}<span class="counter-sep">/</span>${view.lineIds.length}`
+      }</span>
     </div>
   </header>`;
 
@@ -1331,10 +1391,11 @@ function renderWalkthrough(view: WalkthroughView): string {
               <button type="button" class="segment ${view.learnerColor === 'black' ? 'is-active' : ''}" data-action="side" data-side="black" aria-pressed="${view.learnerColor === 'black'}">Black</button>
             </div>
           </div>
-          <p class="move-progress">Your moves: ${counts.found} / ${counts.total}${mistakeNote}</p>
+          <p class="move-progress">Your moves: ${counts.found}${view.state.branch ? '' : ` / ${counts.total}`}${mistakeNote}</p>
+          ${view.state.branch?.note ? `<p class="branch-note">${escapeHtml(view.state.branch.note)}</p>` : ''}
           <div class="walkthrough-controls">
             <button type="button" class="btn btn-ghost btn-small" data-action="back-walkthrough" ${canStepBackWalkthrough(view.state) ? '' : 'disabled'}>← Previous move</button>
-            <button type="button" class="btn btn-ghost btn-small" data-action="restart-walkthrough">↺ Restart line</button>
+            <button type="button" class="btn btn-ghost btn-small" data-action="restart-walkthrough">↺ ${view.state.branch ? 'Restart walk' : 'Restart line'}</button>
           </div>
         </div>
       </div>
@@ -1493,8 +1554,7 @@ app.addEventListener('click', (event) => {
     }
     case 'walk-opening': {
       const openingId = target.dataset.opening;
-      const opening = openingId ? getOpening(openingId) : undefined;
-      if (opening) startWalkthrough(opening.id, opening.lines.map((line) => line.id));
+      if (openingId) startBranchWalkthrough(openingId);
       break;
     }
     case 'walk-line': {
