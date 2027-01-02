@@ -228,7 +228,7 @@ const PIECE_WORDS = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen'
  * find the first central pawn push anywhere in the engine's continuation and
  * credit the move with it, which is not a relationship the data supports.
  */
-function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tryMove, replyToAttempt, replyToLine }) {
+function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tryMove, replyToAttempt, replyToLine, material }) {
   const sentences = [];
 
   const breakAfterLine = linePlan.firstCentralPush;
@@ -254,6 +254,10 @@ function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tr
     if (tryMove && tryMove.san === expectedSan) {
       sentences.push(`The engine plays ${expectedSan} next regardless.`);
     }
+    const matLine = material && Math.abs(material.swing) >= 1
+      ? `A few moves later the two continuations differ by ${Math.abs(material.swing)} in ${material.swing > 0 ? "White's" : "Black's"} favour.`
+      : null;
+    if (matLine) sentences.push(matLine);
     return { text: sentences.join(' '), verdict: sameCapture ? 'leaves-line' : 'falls-short' };
   }
 
@@ -281,6 +285,9 @@ function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tr
   if (tryMove && tryMove.san === expectedSan) {
     sentences.push(`The engine plays ${expectedSan} next regardless.`);
   }
+
+  // Material is appended centrally after the final text is chosen, so there is
+  // exactly one place that can state it and it cannot be said twice or backwards.
 
   // The verdict decides the heading in the app, so the label cannot contradict
   // the note: a move that keeps the plan is a departure from the line, not a
@@ -359,7 +366,7 @@ function describeThreats(threats) {
 }
 
 /** A plain-text fact sheet for one mistake. Everything here is measured. */
-function buildFactSheet({ attemptFacts, lineFacts, replyToAttempt, replyToLine, linePlan, attemptPlan, moveNumber, sideToMove }) {
+function buildFactSheet({ attemptFacts, lineFacts, replyToAttempt, replyToLine, linePlan, attemptPlan, moveNumber, sideToMove, material }) {
   const lines = [];
   lines.push(`Move number: ${moveNumber}. Side to move: ${sideToMove === 'w' ? 'White' : 'Black'}.`);
   lines.push('');
@@ -398,6 +405,26 @@ function buildFactSheet({ attemptFacts, lineFacts, replyToAttempt, replyToLine, 
   } else {
     lines.push('  the plan that follows contains no central pawn push');
   }
+
+  // Material a few moves ahead, but only when the two continuations actually
+  // diverge. Reported from the mover's point of view, because "White is ahead"
+  // says nothing useful to someone practising Black.
+  if (material && Math.abs(material.swing) >= 1) {
+    const sign = sideToMove === 'w' ? 1 : -1;
+    const attemptForPlayer = material.attemptEnd * sign;
+    const lineForPlayer = material.lineEnd * sign;
+    const worseOff = lineForPlayer - attemptForPlayer;
+    lines.push('');
+    lines.push('MATERIAL A FEW MOVES AHEAD (counted in pawns: pawn 1, knight/bishop 3, rook 5, queen 9; seen from the player who moved):');
+    lines.push(`  after the move played: ${material.attemptMoves || 'no continuation'} — the player ends ${attemptForPlayer === 0 ? 'level' : `${Math.abs(attemptForPlayer)} ${attemptForPlayer > 0 ? 'up' : 'down'}`}`);
+    lines.push(`  after the line's move: ${material.lineMoves || 'no continuation'} — the player ends ${lineForPlayer === 0 ? 'level' : `${Math.abs(lineForPlayer)} ${lineForPlayer > 0 ? 'up' : 'down'}`}`);
+    lines.push(
+      worseOff === 0
+        ? '  the two end level, so material is not the difference.'
+        : `  so the move played leaves the player ${Math.abs(worseOff)} material ${worseOff > 0 ? 'better' : 'worse'} than the line's move does.`,
+    );
+  }
+
   return lines.join('\n');
 }
 
@@ -439,6 +466,54 @@ async function loadEnvLocal() {
   }
 }
 
+/** Piece values for counting material; the king never matters for a count. */
+const MATERIAL_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+/** White-minus-black material, in pawns. */
+function materialBalance(fen) {
+  const chess = new Chess(fen);
+  let balance = 0;
+  for (const row of chess.board()) {
+    for (const cell of row) {
+      if (!cell) continue;
+      const value = MATERIAL_VALUE[cell.type] ?? 0;
+      balance += cell.color === 'w' ? value : -value;
+    }
+  }
+  return balance;
+}
+
+/**
+ * Play the engine's continuation forward and report material at the end.
+ *
+ * This is the "look a few moves ahead" the notes were missing: a move that
+ * drops a piece usually only shows up when the captures are actually resolved,
+ * and counting pieces is something a fact sheet can state without guessing.
+ */
+function materialAhead(fen, pvMoves, plies = 8) {
+  const chess = new Chess(fen);
+  const played = [];
+  for (const uci of pvMoves.slice(0, plies)) {
+    try {
+      const move = chess.move({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        ...(uci[4] ? { promotion: uci[4] } : {}),
+      });
+      if (!move) break;
+      played.push(move.san);
+    } catch {
+      break;
+    }
+  }
+  return {
+    endBalance: materialBalance(chess.fen()),
+    startBalance: materialBalance(fen),
+    moves: played,
+  };
+}
+
+
 /** SAN-looking tokens, so prose can be checked against the moves that exist. */
 function sanTokens(text) {
   return (text.match(/\b(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)[+#]?/g) ?? [])
@@ -470,8 +545,22 @@ function validateGroundedNote(text, allowed) {
       problems.push(`says "${piece} on ${square}", but no ${piece} is there in either position`);
     }
   }
-  if (/[+\u2212-]\d+\.\d\d|centipawn|pawns? (up|down|behind|ahead)|\d+\s*(?:points|pawns)/i.test(text)) {
-    problems.push('uses evaluation numbers');
+  // Material may not be described by the model at all: it got the direction
+  // backwards repeatedly ("one pawn up ... so one pawn worse"). Word numbers
+  // slipped past a digit-only check, so the words are banned too, and the
+  // counted comparison is appended by the deterministic layer instead.
+  if (
+    /\bmaterial\b/i.test(text) ||
+    /\d+(?:\.\d+)?\s*(?:pawns?|points?)|centipawn/i.test(text) ||
+    /\b(?:one|two|three|four|five|six)\s+(?:pawns?|points?)\b/i.test(text)
+  ) {
+    problems.push('mentions material; that is added separately');
+  }
+  const wantsPiece =
+    /\b(?:wins?|winning|loses?|losing|drops?|dropping)\s+(?:a|an|the)?\s*(knight|bishop|rook|queen)\b/i.test(text) ||
+    /\b(?:a|an)\s+(knight|bishop|rook|queen)\s+(?:ahead|up|more)\b/i.test(text);
+  if (wantsPiece) {
+    problems.push('claims a piece is won or lost; that is not measured');
   }
   if (/\b(prepares?|prepared|preparing|unlocks?|unlocked)\b/i.test(text)) {
     problems.push('makes an unverified causal claim');
@@ -522,7 +611,7 @@ async function rewriteGrounded(factSheet, attemptSan, expectedSan) {
     '- Say only: which piece moved and where, whether it was attacked and defended before and after,',
     '  what the engine replies and whether it captures, and whether the follow-up plan contains a central pawn push.',
     '- Do not use vague positional words such as develops, controls, blocks, supports, active, pressure.',
-    '- Do not mention evaluation numbers, pawn counts, or points.',
+    '- Do not mention evaluation numbers, pawn counts, points, or material - that is added separately.',
     '- Do not say a move "prepares" or "unlocks" anything.',
     '- Two or three sentences, plain prose, no preamble, no bullet points, no quotation marks.',
   ].join('\n');
@@ -721,6 +810,24 @@ async function main() {
     // Would the engine play the repertoire move back immediately?
     const replySan = after.bestMove ? legalSan(attempt.fenAfter, after.bestMove).san : null;
 
+    // Look a few moves ahead in each line and count material at the end. This is
+    // the one forward-looking fact the notes carry, and it is counted, not
+    // estimated: the ints are pieces left on the board.
+    const attemptAhead = materialAhead(attempt.fenAfter, after.pv, 8);
+    const lineAhead = materialAhead(move.fenAfter, inLine.pv, 8);
+    // Material balances are White-relative; this turns the comparison into the
+    // mover's favour so the note cannot express it the wrong way round.
+    const moverSign = mistake.fenBefore.split(' ')[1] === 'w' ? 1 : -1;
+    const material = {
+      attemptEnd: attemptAhead.endBalance,
+      lineEnd: lineAhead.endBalance,
+      attemptMoves: attemptAhead.moves.join(' '),
+      lineMoves: lineAhead.moves.join(' '),
+      swing: lineAhead.endBalance - attemptAhead.endBalance,
+      // Positive means the line's continuation is better for the player who moved.
+      delta: (lineAhead.endBalance - attemptAhead.endBalance) * moverSign,
+    };
+
     const { text: facts, verdict } = composeExplanation({
       attemptSan: attempt.san,
       expectedSan: mistake.expectedSan || move.san,
@@ -729,6 +836,7 @@ async function main() {
       replyToAttempt: firstReply(attempt.fenAfter, after.pv),
       replyToLine: firstReply(move.fenAfter, inLine.pv),
       tryMove: replySan ? { san: replySan } : null,
+      material,
     });
 
     // The board facts the model is allowed to use, and the sets the validator
@@ -749,6 +857,7 @@ async function main() {
         attemptPlan,
         moveNumber: Math.ceil(mistake.ply / 2),
         sideToMove: mistake.fenBefore.split(' ')[1],
+        material,
       });
       const allowedSans = new Set([
         attempt.san,
@@ -765,6 +874,10 @@ async function main() {
           sans: allowedSans,
           pieceSquares: allowedPieceSquares,
           attemptSan: attempt.san,
+          // Only a real, counted difference may be quoted, and the direction
+          // must match: delta > 0 means the move played was the worse one.
+          material: Math.abs(material.delta) >= 1 ? Math.abs(material.delta) : 0,
+          materialDelta: material.delta,
         });
         if (issues.length) {
           console.warn(`  rejected LLM note for ${attempt.san}: ${issues.join('; ')}`);
@@ -778,6 +891,13 @@ async function main() {
       }
     }
 
+    // The counted material comparison is appended once, from the measured
+    // values, so it cannot be stated backwards or twice.
+    if (Math.abs(material.delta) >= 1) {
+      const direction = material.delta > 0 ? 'worse' : 'better';
+      explanation = `${explanation} Looking a few moves ahead, the move played leaves you ${Math.abs(material.delta)} ${direction} off in material than the line's move does.`;
+    }
+
     added.push({
       lineId: mistake.lineId,
       ply: mistake.ply,
@@ -786,6 +906,8 @@ async function main() {
       explanation,
       source,
       verdict,
+      // Kept for auditing what the note was built from.
+      material: { attemptEnd: material.attemptEnd, lineEnd: material.lineEnd, swing: material.swing },
       // The two plans, kept for inspection: they are what the note is built from.
       plan: {
         afterMistake: attemptPlan.own.map((m) => m.san),

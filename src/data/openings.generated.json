@@ -1877,7 +1877,7 @@
                 {
                   "uci": "e7e6",
                   "san": "e6",
-                  "explanation": "Black played e6, moving the pawn from e7 to e6. The pawn was not attacked on e7 and was defended four times; after the move it is not attacked and defended twice. The engine replies with Nf3, which does not capture. The line's move Nf6 moves the knight from g8 to f6, where it is not attacked and defended twice, and the engine replies with e3, taking nothing; the follow-up plan includes the central pawn push c5.",
+                  "explanation": "Black played e6, moving a pawn from e7 to e6; the pawn was not attacked before or after the move, and its defenders decreased from four to two. The engine replies with Nf3, which does not capture. The line's move Nf6 moves the knight from g8 to f6, where it is not attacked and gains a defender, and the engine replies with e3, which does not capture; the follow-up plan includes a central pawn push with c5. Looking a few moves ahead, the move played leaves you 1 better off in material than the line's move does.",
                   "verdict": "falls-short"
                 }
               ]
@@ -1910,7 +1910,7 @@
                 {
                   "uci": "e7e6",
                   "san": "e6",
-                  "explanation": "Black played e6, moving a pawn from e7 to e6. The pawn was not attacked on e7, defended three times, and after the move it is not attacked, defended twice. The engine replies Nf3, capturing nothing, and the follow-up plan contains the central pawn push c5. The line's move Bg4 moves the bishop from c8 to g4, where it is now attacked by the queen on d1 and defended once; the engine again replies Nf3, capturing nothing, and the plan still contains the central pawn push c5.",
+                  "explanation": "Black played e6, moving the pawn from e7 to e6. The pawn was not attacked and defended three times before the move; after the move it is not attacked and defended twice. The engine replies Nf3, capturing nothing, and the follow-up plan contains the central pawn push c5. The line's move Bg4 moves the bishop from c8 to g4, where it is attacked by the queen on d1 and defended once; the engine also replies Nf3, and the plan again contains c5. Looking a few moves ahead, the move played leaves you 3 better off in material than the line's move does.",
                   "verdict": "leaves-line"
                 }
               ]
@@ -1927,19 +1927,19 @@
                 {
                   "uci": "g1f3",
                   "san": "Nf3",
-                  "explanation": "White played Nf3, moving the knight from g1 to f3. The knight was not attacked on g1 and was defended once, but after the move it is attacked by the bishop on g4 and defended twice. The engine replies with e6, which does not capture. The line's move Be2 moves the bishop from f1 to e2, where it is attacked by the bishop on g4 and defended three times, and the engine replies by capturing it with Bxe2. Neither plan contains a central pawn push.",
+                  "explanation": "White played Nf3, moving the knight from g1 to f3 where it was not attacked but is now attacked by the bishop on g4 and defended twice. The engine replies e6, capturing nothing, and the follow-up plan contains no central pawn push. The alternative Be2 would have moved the bishop to e2, where it is attacked by the same bishop and defended three times, but the engine captures it with Bxe2, and that plan also has no central pawn push. Looking a few moves ahead, the move played leaves you 2 worse off in material than the line's move does.",
                   "verdict": "falls-short"
                 },
                 {
                   "uci": "f2f3",
                   "san": "f3",
-                  "explanation": "White played f3, moving a pawn from f2 to f3. The pawn was not attacked on f2 and was defended once, but after the move it is attacked by the bishop on g4 and defended three times. The engine replies with Bd7, which does not capture anything, and the follow-up plan includes the central pawn push c4. The line's move Be2 instead moves the bishop from f1 to e2, where it is attacked by the bishop on g4 and defended three times; the engine replies by capturing the bishop on e2 with Bxe2, and the plan contains no central pawn push.",
+                  "explanation": "White played f3, moving a pawn from f2 to f3. The pawn was not attacked on f2 and was defended once, but after the move it is attacked by the bishop on g4 and defended three times. The engine replies with Bd7, which does not capture, and the follow-up plan includes the central pawn push c4. The alternative move Be2 would move the bishop from f1 to e2, where it is attacked by the bishop on g4 and defended three times, but the engine replies by capturing it with Bxe2, and the plan contains no central pawn push. Looking a few moves ahead, the move played leaves you 2 worse off in material than the line's move does.",
                   "verdict": "falls-short"
                 },
                 {
                   "uci": "g1e2",
                   "san": "Ne2",
-                  "explanation": "White played Ne2, moving the knight from g1 to e2. The knight was not attacked on g1, but after the move it is attacked by the bishop on g4 and defended three times. The engine replies with c5, which does not capture anything, and the follow-up plan contains no central pawn push. The line's move Be2 instead moves the bishop from f1 to e2, where it is also attacked by the bishop on g4 and defended three times, but the engine replies by capturing it with Bxe2, and the follow-up plan contains the central pawn push c4.",
+                  "explanation": "White played Ne2, moving the knight from g1 to e2. The knight was not attacked on g1 and was defended once, but after the move it is attacked by the bishop on g4 and defended three times. The engine replies with c5, capturing nothing, and the follow-up plan contains no central pawn push. The alternative Be2 would have moved the bishop from f1 to e2, where it is also attacked by the bishop on g4 and defended three times, but the engine replies by capturing it with Bxe2, and the plan includes the central pawn push c4.",
                   "verdict": "falls-short"
                 }
               ]
@@ -1983,7 +1983,7 @@
                 {
                   "uci": "b1d2",
                   "san": "Nd2",
-                  "explanation": "White played Nd2, moving the knight from b1 to d2. The knight was not attacked on b1 and was defended once; after the move it is not attacked and is defended twice. The engine replies with c5, capturing nothing, and the follow-up plan contains no central pawn push. The alternative Nf3 would move the knight from g1 to f3, also not attacked and defended once before and twice after, with the same engine reply of c5 and no central pawn push.",
+                  "explanation": "The line's plan after Nf3 runs Nbd2, exd4, c3, O-O, with no central pawn break in it. After Nd2 the plan runs Ngf3, c3, O-O, dxc5, with no central pawn break in it. Looking a few moves ahead, the move played leaves you 1 better off in material than the line's move does.",
                   "verdict": "falls-short"
                 }
               ]
@@ -2009,13 +2009,13 @@
                 {
                   "uci": "b1d2",
                   "san": "Nbd2",
-                  "explanation": "White played Nbd2, moving the knight from b1 to d2. The knight was not attacked on b1 and was defended once; after the move it is not attacked and is defended three times. The engine replies with O-O, which does not capture. The follow-up plan contains no central pawn push. In contrast, the line's move Bg3 moves the bishop from f4 to g3, where it was attacked by the bishop on d6 and defended once; after the move it remains attacked by the same bishop but is now defended twice. The engine again replies O-O, and the plan includes the central pawn push c4.",
+                  "explanation": "White played Nbd2, moving the knight from b1 to d2. The knight was not attacked on b1 and was defended once; after the move it is not attacked and defended three times. The engine replies with O-O, capturing nothing, and the follow-up plan contains no central pawn push. The alternative Bg3 would move the bishop from f4 to g3, where it was attacked by the bishop on d6 and defended once, becoming attacked again but defended twice; the engine replies O-O, and the plan includes the central pawn push c4.",
                   "verdict": "falls-short"
                 },
                 {
                   "uci": "c2c3",
                   "san": "c3",
-                  "explanation": "White played c3, moving a pawn from c2 to c3. The pawn was not attacked before the move and was defended once; after the move it is not attacked and is defended twice. The engine replies with O-O, capturing nothing, and the follow-up plan contains no central pawn push. The alternative move Bg3 would move the bishop from f4 to g3, where it was attacked by the bishop on d6 and defended once before the move, and after the move it remains attacked by the same bishop but is now defended twice; the engine replies with O-O, capturing nothing, and the follow-up plan contains the central pawn push c4.",
+                  "explanation": "White played c3, moving a pawn from c2 to c3. The pawn was not attacked and was defended once before the move; after the move it is not attacked and is defended twice. The engine replies with O-O, capturing nothing, and the follow-up plan contains no central pawn push. The line's move Bg3 instead moves the bishop from f4 to g3, where it was attacked by the bishop on d6 and defended once before, and after the move it is still attacked by the same bishop but now defended twice; the engine replies O-O, capturing nothing, and the plan includes the central pawn push c4.",
                   "verdict": "falls-short"
                 }
               ]
@@ -2032,13 +2032,13 @@
                 {
                   "uci": "c7c5",
                   "san": "c5",
-                  "explanation": "After c5 the engine answers dxc5, taking the pawn on c5. After O-O the answer is c4, and nothing is taken.",
+                  "explanation": "Black played c5, moving a pawn from c7 to c5. The pawn was not attacked on c7 but was defended twice; after the move it is attacked by the pawn on d4 and defended once. The engine replies with dxc5, capturing the pawn. The line's move O-O castles the king from e8 to g8, where it is not attacked and defended twice; the engine replies with c4, taking nothing, and the follow-up plan contains the central pawn push c5.",
                   "verdict": "falls-short"
                 },
                 {
                   "uci": "d6g3",
                   "san": "Bxg3",
-                  "explanation": "Black played Bxg3, capturing a bishop, but the bishop on g3 is now attacked by f2 and h2 and undefended, so the engine replies hxg3 capturing it. The line's move O-O moves the king to g8, and the engine replies c4 with no capture, and the follow-up plan includes the central pawn push c5.",
+                  "explanation": "After Bxg3 the engine answers hxg3, taking the bishop on g3. After O-O the answer is c4, and nothing is taken.",
                   "verdict": "falls-short"
                 }
               ]
@@ -2055,13 +2055,13 @@
                 {
                   "uci": "e1g1",
                   "san": "O-O",
-                  "explanation": "White castled king from e1 to g1; the king was not attacked on e1 and was defended three times, and after the move it is not attacked and defended twice. The engine replies with Bxg3, capturing the bishop on g3, and the follow-up plan includes the central pawn push c4. The line's move Nbd2 moves the knight from b1 to d2, where it is not attacked and defended three times; the engine replies with c5, capturing nothing, and the follow-up plan includes the central pawn push e4.",
+                  "explanation": "White castled king from e1 to g1, where it was not attacked and defended twice, while on e1 it was not attacked and defended three times. The engine replies Bxg3, capturing the bishop on g3, and the follow-up plan contains the central pawn push c4. The line's move Nbd2 moves the knight from b1 to d2, where it is not attacked and defended three times, while on b1 it was not attacked and defended once; the engine replies c5, taking nothing, and the follow-up plan contains the central pawn push e4. Looking a few moves ahead, the move played leaves you 1 better off in material than the line's move does.",
                   "verdict": "falls-short"
                 },
                 {
                   "uci": "c2c3",
                   "san": "c3",
-                  "explanation": "White played c3, moving a pawn from c2 to c3. The pawn was not attacked before the move and was defended once; after the move it is not attacked and is defended twice. The engine replies with c5, which does not capture. The follow-up plan contains no central pawn push. The alternative move Nbd2 would move a knight from b1 to d2, where it is not attacked and defended three times; the engine also replies c5, and the plan includes the central pawn push e4.",
+                  "explanation": "White played c3, moving a pawn from c2 to c3. The pawn was not attacked and was defended once before the move; after the move it is not attacked and defended twice. The engine replies with c5, which does not capture. The follow-up plan contains no central pawn push. The line's move Nbd2 moves a knight from b1 to d2; the knight was not attacked and defended once before the move, and after the move it is not attacked and defended three times. The engine replies with c5, which does not capture, and the follow-up plan contains the central pawn push e4.",
                   "verdict": "falls-short"
                 }
               ]
@@ -2087,13 +2087,13 @@
                 {
                   "uci": "e1g1",
                   "san": "O-O",
-                  "explanation": "White castled king from e1 to g1; the king was not attacked on e1 and was defended four times, and after the move it is not attacked and defended twice. The engine replies with cxd4, capturing the pawn on d4, and the follow-up plan contains no central pawn push. The line's move c3 instead moves a pawn from c2 to c3, where it was undefended and is now defended once; the engine replies with Qb6, capturing nothing, and the plan contains the central pawn push c4.",
+                  "explanation": "After O-O the engine answers cxd4, taking the pawn on d4. After c3 the answer is Qb6, and nothing is taken.",
                   "verdict": "falls-short"
                 },
                 {
                   "uci": "g3d6",
                   "san": "Bxd6",
-                  "explanation": "White played Bxd6, capturing a bishop, but the bishop on d6 is now attacked by the queen on d8 and undefended, so the engine replies Qxd6. The line's move c3 is not attacked and defended once, and the engine replies Qb6, taking nothing; the follow-up plan contains the central pawn push c4.",
+                  "explanation": "White played Bxd6, capturing a bishop. The bishop on g3 was attacked by the bishop on d6 and defended twice, but after moving to d6 it is attacked by the queen on d8 and undefended. The engine replies Qxd6, capturing the bishop. The follow-up plan contains the central pawn push c4. The line's move c3 instead moves a pawn from c2 to c3, where it is not attacked and defended once; the engine replies Qb6, taking nothing, and the plan also contains the central pawn push c4. Looking a few moves ahead, the move played leaves you 1 worse off in material than the line's move does.",
                   "verdict": "falls-short"
                 }
               ]
@@ -2110,7 +2110,7 @@
                 {
                   "uci": "c5d4",
                   "san": "cxd4",
-                  "explanation": "Black played cxd4, capturing a pawn, but the pawn on d4 is now attacked by c3, e3 and the knight on f3 and undefended, so the engine replies exd4, capturing it. The line's move Nc6 does not capture anything, and the engine replies Bh4, taking nothing, with no central pawn push in the follow-up plan.",
+                  "explanation": "After cxd4 the engine answers exd4, taking the pawn on d4. After Nc6 the answer is Bh4, and nothing is taken.",
                   "verdict": "falls-short"
                 }
               ]
@@ -8412,7 +8412,7 @@
         {
           "uci": "e7e6",
           "san": "e6",
-          "explanation": "Black played e6, moving the pawn from e7 to e6. The pawn was not attacked on e7 and was defended four times; after the move it is not attacked and defended twice. The engine replies with Nf3, which does not capture. The line's move Nf6 moves the knight from g8 to f6, where it is not attacked and defended twice, and the engine replies with e3, taking nothing; the follow-up plan includes the central pawn push c5.",
+          "explanation": "Black played e6, moving a pawn from e7 to e6; the pawn was not attacked before or after the move, and its defenders decreased from four to two. The engine replies with Nf3, which does not capture. The line's move Nf6 moves the knight from g8 to f6, where it is not attacked and gains a defender, and the engine replies with e3, which does not capture; the follow-up plan includes a central pawn push with c5. Looking a few moves ahead, the move played leaves you 1 better off in material than the line's move does.",
           "verdict": "falls-short"
         }
       ]
@@ -8453,7 +8453,7 @@
         {
           "uci": "e7e6",
           "san": "e6",
-          "explanation": "Black played e6, moving a pawn from e7 to e6. The pawn was not attacked on e7, defended three times, and after the move it is not attacked, defended twice. The engine replies Nf3, capturing nothing, and the follow-up plan contains the central pawn push c5. The line's move Bg4 moves the bishop from c8 to g4, where it is now attacked by the queen on d1 and defended once; the engine again replies Nf3, capturing nothing, and the plan still contains the central pawn push c5.",
+          "explanation": "Black played e6, moving the pawn from e7 to e6. The pawn was not attacked and defended three times before the move; after the move it is not attacked and defended twice. The engine replies Nf3, capturing nothing, and the follow-up plan contains the central pawn push c5. The line's move Bg4 moves the bishop from c8 to g4, where it is attacked by the queen on d1 and defended once; the engine also replies Nf3, and the plan again contains c5. Looking a few moves ahead, the move played leaves you 3 better off in material than the line's move does.",
           "verdict": "leaves-line"
         }
       ]
@@ -8474,19 +8474,19 @@
         {
           "uci": "g1f3",
           "san": "Nf3",
-          "explanation": "White played Nf3, moving the knight from g1 to f3. The knight was not attacked on g1 and was defended once, but after the move it is attacked by the bishop on g4 and defended twice. The engine replies with e6, which does not capture. The line's move Be2 moves the bishop from f1 to e2, where it is attacked by the bishop on g4 and defended three times, and the engine replies by capturing it with Bxe2. Neither plan contains a central pawn push.",
+          "explanation": "White played Nf3, moving the knight from g1 to f3 where it was not attacked but is now attacked by the bishop on g4 and defended twice. The engine replies e6, capturing nothing, and the follow-up plan contains no central pawn push. The alternative Be2 would have moved the bishop to e2, where it is attacked by the same bishop and defended three times, but the engine captures it with Bxe2, and that plan also has no central pawn push. Looking a few moves ahead, the move played leaves you 2 worse off in material than the line's move does.",
           "verdict": "falls-short"
         },
         {
           "uci": "f2f3",
           "san": "f3",
-          "explanation": "White played f3, moving a pawn from f2 to f3. The pawn was not attacked on f2 and was defended once, but after the move it is attacked by the bishop on g4 and defended three times. The engine replies with Bd7, which does not capture anything, and the follow-up plan includes the central pawn push c4. The line's move Be2 instead moves the bishop from f1 to e2, where it is attacked by the bishop on g4 and defended three times; the engine replies by capturing the bishop on e2 with Bxe2, and the plan contains no central pawn push.",
+          "explanation": "White played f3, moving a pawn from f2 to f3. The pawn was not attacked on f2 and was defended once, but after the move it is attacked by the bishop on g4 and defended three times. The engine replies with Bd7, which does not capture, and the follow-up plan includes the central pawn push c4. The alternative move Be2 would move the bishop from f1 to e2, where it is attacked by the bishop on g4 and defended three times, but the engine replies by capturing it with Bxe2, and the plan contains no central pawn push. Looking a few moves ahead, the move played leaves you 2 worse off in material than the line's move does.",
           "verdict": "falls-short"
         },
         {
           "uci": "g1e2",
           "san": "Ne2",
-          "explanation": "White played Ne2, moving the knight from g1 to e2. The knight was not attacked on g1, but after the move it is attacked by the bishop on g4 and defended three times. The engine replies with c5, which does not capture anything, and the follow-up plan contains no central pawn push. The line's move Be2 instead moves the bishop from f1 to e2, where it is also attacked by the bishop on g4 and defended three times, but the engine replies by capturing it with Bxe2, and the follow-up plan contains the central pawn push c4.",
+          "explanation": "White played Ne2, moving the knight from g1 to e2. The knight was not attacked on g1 and was defended once, but after the move it is attacked by the bishop on g4 and defended three times. The engine replies with c5, capturing nothing, and the follow-up plan contains no central pawn push. The alternative Be2 would have moved the bishop from f1 to e2, where it is also attacked by the bishop on g4 and defended three times, but the engine replies by capturing it with Bxe2, and the plan includes the central pawn push c4.",
           "verdict": "falls-short"
         }
       ]
@@ -8546,7 +8546,7 @@
         {
           "uci": "b1d2",
           "san": "Nd2",
-          "explanation": "White played Nd2, moving the knight from b1 to d2. The knight was not attacked on b1 and was defended once; after the move it is not attacked and is defended twice. The engine replies with c5, capturing nothing, and the follow-up plan contains no central pawn push. The alternative Nf3 would move the knight from g1 to f3, also not attacked and defended once before and twice after, with the same engine reply of c5 and no central pawn push.",
+          "explanation": "The line's plan after Nf3 runs Nbd2, exd4, c3, O-O, with no central pawn break in it. After Nd2 the plan runs Ngf3, c3, O-O, dxc5, with no central pawn break in it. Looking a few moves ahead, the move played leaves you 1 better off in material than the line's move does.",
           "verdict": "falls-short"
         }
       ]
@@ -8580,13 +8580,13 @@
         {
           "uci": "b1d2",
           "san": "Nbd2",
-          "explanation": "White played Nbd2, moving the knight from b1 to d2. The knight was not attacked on b1 and was defended once; after the move it is not attacked and is defended three times. The engine replies with O-O, which does not capture. The follow-up plan contains no central pawn push. In contrast, the line's move Bg3 moves the bishop from f4 to g3, where it was attacked by the bishop on d6 and defended once; after the move it remains attacked by the same bishop but is now defended twice. The engine again replies O-O, and the plan includes the central pawn push c4.",
+          "explanation": "White played Nbd2, moving the knight from b1 to d2. The knight was not attacked on b1 and was defended once; after the move it is not attacked and defended three times. The engine replies with O-O, capturing nothing, and the follow-up plan contains no central pawn push. The alternative Bg3 would move the bishop from f4 to g3, where it was attacked by the bishop on d6 and defended once, becoming attacked again but defended twice; the engine replies O-O, and the plan includes the central pawn push c4.",
           "verdict": "falls-short"
         },
         {
           "uci": "c2c3",
           "san": "c3",
-          "explanation": "White played c3, moving a pawn from c2 to c3. The pawn was not attacked before the move and was defended once; after the move it is not attacked and is defended twice. The engine replies with O-O, capturing nothing, and the follow-up plan contains no central pawn push. The alternative move Bg3 would move the bishop from f4 to g3, where it was attacked by the bishop on d6 and defended once before the move, and after the move it remains attacked by the same bishop but is now defended twice; the engine replies with O-O, capturing nothing, and the follow-up plan contains the central pawn push c4.",
+          "explanation": "White played c3, moving a pawn from c2 to c3. The pawn was not attacked and was defended once before the move; after the move it is not attacked and is defended twice. The engine replies with O-O, capturing nothing, and the follow-up plan contains no central pawn push. The line's move Bg3 instead moves the bishop from f4 to g3, where it was attacked by the bishop on d6 and defended once before, and after the move it is still attacked by the same bishop but now defended twice; the engine replies O-O, capturing nothing, and the plan includes the central pawn push c4.",
           "verdict": "falls-short"
         }
       ]
@@ -8607,13 +8607,13 @@
         {
           "uci": "c7c5",
           "san": "c5",
-          "explanation": "After c5 the engine answers dxc5, taking the pawn on c5. After O-O the answer is c4, and nothing is taken.",
+          "explanation": "Black played c5, moving a pawn from c7 to c5. The pawn was not attacked on c7 but was defended twice; after the move it is attacked by the pawn on d4 and defended once. The engine replies with dxc5, capturing the pawn. The line's move O-O castles the king from e8 to g8, where it is not attacked and defended twice; the engine replies with c4, taking nothing, and the follow-up plan contains the central pawn push c5.",
           "verdict": "falls-short"
         },
         {
           "uci": "d6g3",
           "san": "Bxg3",
-          "explanation": "Black played Bxg3, capturing a bishop, but the bishop on g3 is now attacked by f2 and h2 and undefended, so the engine replies hxg3 capturing it. The line's move O-O moves the king to g8, and the engine replies c4 with no capture, and the follow-up plan includes the central pawn push c5.",
+          "explanation": "After Bxg3 the engine answers hxg3, taking the bishop on g3. After O-O the answer is c4, and nothing is taken.",
           "verdict": "falls-short"
         }
       ]
@@ -8634,13 +8634,13 @@
         {
           "uci": "e1g1",
           "san": "O-O",
-          "explanation": "White castled king from e1 to g1; the king was not attacked on e1 and was defended three times, and after the move it is not attacked and defended twice. The engine replies with Bxg3, capturing the bishop on g3, and the follow-up plan includes the central pawn push c4. The line's move Nbd2 moves the knight from b1 to d2, where it is not attacked and defended three times; the engine replies with c5, capturing nothing, and the follow-up plan includes the central pawn push e4.",
+          "explanation": "White castled king from e1 to g1, where it was not attacked and defended twice, while on e1 it was not attacked and defended three times. The engine replies Bxg3, capturing the bishop on g3, and the follow-up plan contains the central pawn push c4. The line's move Nbd2 moves the knight from b1 to d2, where it is not attacked and defended three times, while on b1 it was not attacked and defended once; the engine replies c5, taking nothing, and the follow-up plan contains the central pawn push e4. Looking a few moves ahead, the move played leaves you 1 better off in material than the line's move does.",
           "verdict": "falls-short"
         },
         {
           "uci": "c2c3",
           "san": "c3",
-          "explanation": "White played c3, moving a pawn from c2 to c3. The pawn was not attacked before the move and was defended once; after the move it is not attacked and is defended twice. The engine replies with c5, which does not capture. The follow-up plan contains no central pawn push. The alternative move Nbd2 would move a knight from b1 to d2, where it is not attacked and defended three times; the engine also replies c5, and the plan includes the central pawn push e4.",
+          "explanation": "White played c3, moving a pawn from c2 to c3. The pawn was not attacked and was defended once before the move; after the move it is not attacked and defended twice. The engine replies with c5, which does not capture. The follow-up plan contains no central pawn push. The line's move Nbd2 moves a knight from b1 to d2; the knight was not attacked and defended once before the move, and after the move it is not attacked and defended three times. The engine replies with c5, which does not capture, and the follow-up plan contains the central pawn push e4.",
           "verdict": "falls-short"
         }
       ]
@@ -8674,13 +8674,13 @@
         {
           "uci": "e1g1",
           "san": "O-O",
-          "explanation": "White castled king from e1 to g1; the king was not attacked on e1 and was defended four times, and after the move it is not attacked and defended twice. The engine replies with cxd4, capturing the pawn on d4, and the follow-up plan contains no central pawn push. The line's move c3 instead moves a pawn from c2 to c3, where it was undefended and is now defended once; the engine replies with Qb6, capturing nothing, and the plan contains the central pawn push c4.",
+          "explanation": "After O-O the engine answers cxd4, taking the pawn on d4. After c3 the answer is Qb6, and nothing is taken.",
           "verdict": "falls-short"
         },
         {
           "uci": "g3d6",
           "san": "Bxd6",
-          "explanation": "White played Bxd6, capturing a bishop, but the bishop on d6 is now attacked by the queen on d8 and undefended, so the engine replies Qxd6. The line's move c3 is not attacked and defended once, and the engine replies Qb6, taking nothing; the follow-up plan contains the central pawn push c4.",
+          "explanation": "White played Bxd6, capturing a bishop. The bishop on g3 was attacked by the bishop on d6 and defended twice, but after moving to d6 it is attacked by the queen on d8 and undefended. The engine replies Qxd6, capturing the bishop. The follow-up plan contains the central pawn push c4. The line's move c3 instead moves a pawn from c2 to c3, where it is not attacked and defended once; the engine replies Qb6, taking nothing, and the plan also contains the central pawn push c4. Looking a few moves ahead, the move played leaves you 1 worse off in material than the line's move does.",
           "verdict": "falls-short"
         }
       ]
@@ -8701,7 +8701,7 @@
         {
           "uci": "c5d4",
           "san": "cxd4",
-          "explanation": "Black played cxd4, capturing a pawn, but the pawn on d4 is now attacked by c3, e3 and the knight on f3 and undefended, so the engine replies exd4, capturing it. The line's move Nc6 does not capture anything, and the engine replies Bh4, taking nothing, with no central pawn push in the follow-up plan.",
+          "explanation": "After cxd4 the engine answers exd4, taking the pawn on d4. After Nc6 the answer is Bh4, and nothing is taken.",
           "verdict": "falls-short"
         }
       ]
