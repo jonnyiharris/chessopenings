@@ -112,7 +112,7 @@ async function main() {
   await writeStatus({ state: 'running', startedAt, error: null });
 
   try {
-    const enrich = await run(process.execPath, ['scripts/enrich-mistakes.mjs', STORE], 'enrich');
+    const enrich = await run(process.execPath, ['scripts/enrich-mistakes.mjs', STORE, '--llm'], 'enrich');
     const after = await explanationCount();
     const added = Math.max(0, after - before);
 

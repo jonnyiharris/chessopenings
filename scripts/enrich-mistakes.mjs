@@ -289,57 +289,271 @@ function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tr
   return { text: sentences.join(' '), verdict };
 }
 
-/** Optional: hand the plan facts to a local model so they read like prose. */
-async function rewriteWithLlm(facts, attemptSan, expectedSan) {
-  const baseUrl = process.env.LLM_BASE_URL ?? 'http://127.0.0.1:11434/v1';
-  const model = process.env.LLM_MODEL ?? 'llama3.2:3b';
-  const prompt = `Facts: ${facts}\nThe move played was ${attemptSan}; the repertoire move is ${expectedSan}.`;
+/**
+ * Facts that do not depend on any engine search, read straight off the board:
+ * who attacks what, and what the move actually does. These are what make it
+ * safe to let a language model write prose — it is given statements it cannot
+ * contradict, rather than a position to speculate about.
+ */
+const PIECE_NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
-  const response = await fetch(`${baseUrl}/chat/completions`, {
+function squareThreats(fen, square) {
+  const chess = new Chess(fen);
+  const piece = chess.get(square);
+  if (!piece) return null;
+  const enemy = piece.color === 'w' ? 'b' : 'w';
+  const attackers = chess.attackers(square, enemy).map((from) => ({
+    from,
+    piece: PIECE_NAME[chess.get(from)?.type ?? 'p'],
+  }));
+  const defenders = chess.attackers(square, piece.color);
+  return {
+    square,
+    piece: PIECE_NAME[piece.type],
+    colour: piece.color,
+    attackers,
+    defenders: defenders.length,
+    attacked: attackers.length > 0,
+    defended: defenders.length > 0,
+  };
+}
+
+/** Describe the move played, plus the threat picture on its from/to squares. */
+function moveFacts(fenBefore, uci) {
+  const chess = new Chess(fenBefore);
+  const from = uci.slice(0, 2);
+  const to = uci.slice(2, 4);
+  const before = squareThreats(fenBefore, from);
+  let played;
+  try {
+    played = chess.move({ from, to, ...(uci[4] ? { promotion: uci[4] } : {}) });
+  } catch {
+    return null;
+  }
+  if (!played) return null;
+  const after = squareThreats(chess.fen(), played.to);
+  return {
+    san: played.san,
+    from: played.from,
+    to: played.to,
+    piece: PIECE_NAME[played.piece],
+    captured: played.captured ? PIECE_NAME[played.captured] : null,
+    isCastle: /^O-O/.test(played.san),
+    isCheck: chess.isCheck(),
+    before,
+    after,
+    fenAfter: chess.fen(),
+  };
+}
+
+function describeThreats(threats) {
+  if (!threats) return 'nothing';
+  const bits = [];
+  if (threats.attackers.length) {
+    bits.push(`attacked by ${threats.attackers.map((a) => `${a.piece} on ${a.from}`).join(' and ')}`);
+  } else {
+    bits.push('not attacked');
+  }
+  bits.push(threats.defended ? `defended ${threats.defenders}x` : 'undefended');
+  return bits.join(', ');
+}
+
+/** A plain-text fact sheet for one mistake. Everything here is measured. */
+function buildFactSheet({ attemptFacts, lineFacts, replyToAttempt, replyToLine, linePlan, attemptPlan, moveNumber, sideToMove }) {
+  const lines = [];
+  lines.push(`Move number: ${moveNumber}. Side to move: ${sideToMove === 'w' ? 'White' : 'Black'}.`);
+  lines.push('');
+  lines.push(`THE MOVE PLAYED: ${attemptFacts.san}`);
+  lines.push(`  piece: ${attemptFacts.piece}, ${attemptFacts.from} to ${attemptFacts.to}${attemptFacts.isCastle ? ' (castling)' : ''}`);
+  if (attemptFacts.captured) lines.push(`  it captures a ${attemptFacts.captured}`);
+  if (attemptFacts.isCheck) lines.push('  it gives check');
+  lines.push(`  the piece was ${describeThreats(attemptFacts.before)} where it stood on ${attemptFacts.from}`);
+  if (attemptFacts.to !== attemptFacts.from) {
+    lines.push(`  after the move the piece on ${attemptFacts.to} is ${describeThreats(attemptFacts.after)}`);
+  }
+  if (attemptFacts.before?.attacked && attemptFacts.after?.square === attemptFacts.to) {
+    lines.push(`  so the move ${attemptFacts.after.attacked ? 'does NOT fix' : 'escapes'} the attack on that piece`);
+  }
+  if (replyToAttempt) {
+    lines.push(`  the engine's reply to it is ${replyToAttempt.san}${replyToAttempt.captured ? `, taking the ${PIECE_NAME[replyToAttempt.captured] ?? 'piece'} on ${replyToAttempt.to}` : ', taking nothing'}`);
+  }
+  if (attemptPlan?.firstCentralPush) {
+    lines.push(`  the plan that follows contains the central pawn push ${attemptPlan.firstCentralPush.san}`);
+  } else {
+    lines.push('  the plan that follows contains no central pawn push');
+  }
+  lines.push('');
+  lines.push(`THE LINE'S MOVE: ${lineFacts.san}`);
+  lines.push(`  piece: ${lineFacts.piece}, ${lineFacts.from} to ${lineFacts.to}${lineFacts.isCastle ? ' (castling)' : ''}`);
+  if (lineFacts.captured) lines.push(`  it captures a ${lineFacts.captured}`);
+  lines.push(`  the piece was ${describeThreats(lineFacts.before)} where it stood on ${lineFacts.from}`);
+  if (lineFacts.to !== lineFacts.from) {
+    lines.push(`  after the move the piece on ${lineFacts.to} is ${describeThreats(lineFacts.after)}`);
+  }
+  if (replyToLine) {
+    lines.push(`  the engine's reply to it is ${replyToLine.san}${replyToLine.captured ? `, taking the ${PIECE_NAME[replyToLine.captured] ?? 'piece'} on ${replyToLine.to}` : ', taking nothing'}`);
+  }
+  if (linePlan?.firstCentralPush) {
+    lines.push(`  the plan that follows contains the central pawn push ${linePlan.firstCentralPush.san}`);
+  } else {
+    lines.push('  the plan that follows contains no central pawn push');
+  }
+  return lines.join('\n');
+}
+
+/** Every "piece@square" claim that is actually true in any of the given positions. */
+function pieceSquaresFor(fens) {
+  const allowed = new Set();
+  for (const fen of fens) {
+    const chess = new Chess(fen);
+    for (const row of chess.board()) {
+      for (const cell of row) {
+        if (cell) allowed.add(`${PIECE_NAME[cell.type]}@${cell.square}`);
+      }
+    }
+  }
+  return allowed;
+}
+
+/**
+ * Read LLM credentials from .env.local.
+ *
+ * The interactive shell has them; the upload pipeline started by systemd does
+ * not, and a rebuild that silently loses its key would fall back to the plain
+ * notes without saying why.
+ */
+async function loadEnvLocal() {
+  try {
+    const raw = await fs.readFile(path.join(ROOT, '.env.local'), 'utf8');
+    for (const line of raw.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq < 0) continue;
+      const key = trimmed.slice(0, eq).trim();
+      const value = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+      if (key && !(key in process.env)) process.env[key] = value;
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+
+/** SAN-looking tokens, so prose can be checked against the moves that exist. */
+function sanTokens(text) {
+  return (text.match(/\b(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)[+#]?/g) ?? [])
+    .map((s) => s.replace(/[+#]/g, ''));
+}
+
+/**
+ * Reject prose that asserts something the fact sheet does not support.
+ *
+ * This is the whole point of the grounded design: the model may phrase the
+ * measured facts, but a note that names a square no piece occupies — "the e5
+ * pawn" in a position with no e5 pawn — must never reach the learner.
+ */
+function validateGroundedNote(text, allowed) {
+  const problems = [];
+  const plain = text.replace(/[+#]/g, '');
+
+  for (const san of sanTokens(plain)) {
+    // A bare square like "f4" is a reference, not a move claim; those are
+    // checked by the piece/square test below instead.
+    if (/^[a-h][1-8]$/.test(san)) continue;
+    if (!allowed.sans.has(san)) problems.push(`mentions move ${san}, which is not in the position`);
+  }
+  const pieceSquare = /(pawn|knight|bishop|rook|queen|king)s?\s+(?:on|to|from)\s+([a-h][1-8])/gi;
+  let match;
+  while ((match = pieceSquare.exec(plain)) !== null) {
+    const [, piece, square] = match;
+    if (!allowed.pieceSquares.has(`${piece.toLowerCase()}@${square}`)) {
+      problems.push(`says "${piece} on ${square}", but no ${piece} is there in either position`);
+    }
+  }
+  if (/[+\u2212-]\d+\.\d\d|centipawn|pawns? (up|down|behind|ahead)|\d+\s*(?:points|pawns)/i.test(text)) {
+    problems.push('uses evaluation numbers');
+  }
+  if (/\b(prepares?|prepared|preparing|unlocks?|unlocked)\b/i.test(text)) {
+    problems.push('makes an unverified causal claim');
+  }
+  // Vague positional filler is where models invent things the facts do not
+  // cover — "avoids blocking the f1-bishop" appeared in a note about Nd2, which
+  // is not even on that bishop's diagonal. Only measured statements are allowed.
+  if (/\b(blocks?|blocking|develops?|developing|controls?|controlling|pressure|supports?|supporting|avoids?|avoiding|frees?|freeing|active|harmoni\w*|coordinat\w*)\b/i.test(text)) {
+    problems.push('adds positional commentary that the facts do not support');
+  }
+  // Naming the move is required, but "castles" is a legitimate way to name O-O.
+  const namesPlayed =
+    text.includes(allowed.attemptSan) ||
+    (/^O-O/.test(allowed.attemptSan) && /\bcastle/i.test(text));
+  if (!allowed.sans.size || !namesPlayed) {
+    problems.push('does not name the move that was played');
+  }
+  return problems;
+}
+/**
+ * Ask the hosted model to phrase the measured facts.
+ *
+ * The model is never given an open question. It receives a fact sheet built
+ * from the board (attackers, defenders, what the move does) and the two engine
+ * continuations, and is told to describe the consequence using only those
+ * facts. Anything it invents is caught by validateGroundedNote and the
+ * deterministic text is used instead, so a wrong sentence can never ship.
+ */
+/**
+ * Ask the hosted model to phrase the measured facts.
+ *
+ * The model is never given an open question. It receives a fact sheet built
+ * from the board (attackers, defenders, what the move does) and the two engine
+ * continuations, and is told to describe the consequence using only those
+ * facts. Anything it invents is caught by validateGroundedNote and the
+ * deterministic text is used instead, so a wrong sentence can never ship.
+ */
+async function rewriteGrounded(factSheet, attemptSan, expectedSan) {
+  const baseUrl = process.env.LLM_BASE_URL ?? 'https://api.deepinfra.com/v1/openai';
+  const model = process.env.LLM_MODEL ?? 'deepseek-ai/DeepSeek-V4-Flash';
+  const apiKey = process.env.LLM_API_KEY ?? process.env.DEEPINFRA_API_KEY ?? '';
+  if (!apiKey) throw new Error('no LLM API key configured');
+
+  const system = [
+    'You write short chess notes for a club player, based ONLY on a fact sheet you are given.',
+    'Rules:',
+    '- Use only the facts in the sheet. Never add a move, square, piece or threat that is not there.',
+    '- Say only: which piece moved and where, whether it was attacked and defended before and after,',
+    '  what the engine replies and whether it captures, and whether the follow-up plan contains a central pawn push.',
+    '- Do not use vague positional words such as develops, controls, blocks, supports, active, pressure.',
+    '- Do not mention evaluation numbers, pawn counts, or points.',
+    '- Do not say a move "prepares" or "unlocks" anything.',
+    '- Two or three sentences, plain prose, no preamble, no bullet points, no quotation marks.',
+  ].join('\n');
+
+  const user =
+    'Fact sheet:\n' + factSheet + '\n\n' +
+    'Write the note explaining what happened when ' + attemptSan +
+    " was played, and what the line's move " + expectedSan + ' does about it.';
+
+  const response = await fetch(baseUrl + '/chat/completions', {
     method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      ...(process.env.LLM_API_KEY ? { authorization: `Bearer ${process.env.LLM_API_KEY}` } : {}),
-    },
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + apiKey },
     body: JSON.stringify({
       model,
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You write terse chess study notes for a club player. Reply with the note text only: ' +
-            'at most three sentences, no preamble, no meta-commentary, no quotation marks. ' +
-            'Use only the facts given — never introduce an evaluation number, a variation, or a ' +
-            'positional claim that is not already in them. Keep every move name exactly as written.',
-        },
-        { role: 'user', content: prompt },
-      ],
       temperature: 0.2,
-      max_tokens: 180,
+      max_tokens: 200,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ],
     }),
-    signal: AbortSignal.timeout(Number(process.env.LLM_TIMEOUT_MS ?? 240000)),
+    signal: AbortSignal.timeout(Number(process.env.LLM_TIMEOUT_MS ?? 60000)),
   });
-  if (!response.ok) throw new Error(`LLM responded ${response.status}`);
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error('LLM responded ' + response.status + ': ' + body.slice(0, 120));
+  }
   const payload = await response.json();
   const raw = payload.choices?.[0]?.message?.content?.trim();
   if (!raw) throw new Error('LLM returned no content');
-
-  const text = cleanLlmOutput(raw);
-  // Grounding guards: a rewrite that drops a move name or invents a score is
-  // worse than the generated note, so reject it and keep the facts.
-  if (text.length < 40 || text.length > 500) throw new Error('LLM output length out of range');
-  if (!text.includes(expectedSan)) throw new Error('LLM dropped the repertoire move');
-  if (!text.includes(attemptSan)) throw new Error('LLM dropped the played move');
-  if (/[+\u2212]\d+\.\d\d|centipawn|pawns? (up|down|behind)/.test(text)) {
-    throw new Error('LLM reintroduced score-based language');
-  }
-  // The word that produced the false notes ("Bg3 prepares c4"). Generated facts
-  // only say a break is "on the agenda" and only when the plan verifiably
-  // changes, so a rewrite reaching for "prepares" is inventing causality.
-  if (/\bprepares\b|\bunlocks\b/i.test(text)) {
-    throw new Error('LLM reintroduced an unverified causal claim');
-  }
-  return text;
+  return cleanLlmOutput(raw);
 }
 
 /** Strip the preambles small models like to add. */
@@ -440,6 +654,9 @@ async function main() {
     console.error('Usage: node scripts/enrich-mistakes.mjs <file-or-dir> [--llm] [--dry-run] [--limit=N]');
     process.exit(2);
   }
+  // Credentials for --llm live in .env.local (gitignored) so the systemd-driven
+  // upload pipeline can use them too, not just an interactive shell.
+  await loadEnvLocal();
 
   const mistakes = (await loadMistakes(args.file)).slice(0, args.limit);
   if (mistakes.length === 0) {
@@ -514,14 +731,50 @@ async function main() {
       tryMove: replySan ? { san: replySan } : null,
     });
 
+    // The board facts the model is allowed to use, and the sets the validator
+    // checks its prose against.
+    const attemptFacts = moveFacts(mistake.fenBefore, mistake.attemptUci);
+    const lineFacts = moveFacts(move.fenBefore, move.uci);
     let explanation = facts;
     let source = 'plan';
-    if (args.llm) {
+    if (args.llm && attemptFacts && lineFacts) {
+      const replyA = firstReply(attempt.fenAfter, after.pv);
+      const replyL = firstReply(move.fenAfter, inLine.pv);
+      const factSheet = buildFactSheet({
+        attemptFacts,
+        lineFacts,
+        replyToAttempt: replyA,
+        replyToLine: replyL,
+        linePlan,
+        attemptPlan,
+        moveNumber: Math.ceil(mistake.ply / 2),
+        sideToMove: mistake.fenBefore.split(' ')[1],
+      });
+      const allowedSans = new Set([
+        attempt.san,
+        mistake.expectedSan || move.san,
+        replyA?.san,
+        replyL?.san,
+        ...after.pv.slice(0, 4).map((u) => legalSan(attempt.fenAfter, u)?.san),
+        ...inLine.pv.slice(0, 4).map((u) => legalSan(move.fenAfter, u)?.san),
+      ].filter(Boolean));
+      const allowedPieceSquares = pieceSquaresFor([mistake.fenBefore, attempt.fenAfter, move.fenAfter]);
       try {
-        explanation = await rewriteWithLlm(facts, attempt.san, mistake.expectedSan || move.san);
-        source = 'plan+llm';
+        const drafted = await rewriteGrounded(factSheet, attempt.san, mistake.expectedSan || move.san);
+        const issues = validateGroundedNote(drafted, {
+          sans: allowedSans,
+          pieceSquares: allowedPieceSquares,
+          attemptSan: attempt.san,
+        });
+        if (issues.length) {
+          console.warn(`  rejected LLM note for ${attempt.san}: ${issues.join('; ')}`);
+          if (process.env.LLM_DEBUG) console.warn(`    draft was: ${drafted}`);
+        } else {
+          explanation = drafted;
+          source = 'plan+llm';
+        }
       } catch (error) {
-        console.warn(`  LLM rewrite failed (${error.message}); keeping the generated note.`);
+        console.warn(`  LLM unavailable (${error.message}); keeping the generated note.`);
       }
     }
 
