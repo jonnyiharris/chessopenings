@@ -26,16 +26,6 @@
                   "uci": "e2e3",
                   "san": "e3",
                   "explanation": "1.e3 is a passive move order: it blocks the c1 bishop's diagonal and does not fight for the centre; 1.e4 opens both the bishop and queen and claims the central squares first."
-                },
-                {
-                  "uci": "d2d3",
-                  "san": "d3",
-                  "explanation": "e4 is what gives this opening its shape: it prepares d4, and every plan in the line follows from that. Play d3 and you can still get e4 in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line."
-                },
-                {
-                  "uci": "g1h3",
-                  "san": "Nh3",
-                  "explanation": "e4 is what gives this opening its shape: it prepares e5, and every plan in the line follows from that. Play Nh3 and you can still get e4 in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line."
                 }
               ]
             },
@@ -1882,7 +1872,15 @@
               "uci": "g8f6",
               "fenBefore": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
               "fenAfter": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
-              "explanation": "Develops the knight to f6, controlling e4 and d5 and preparing to castle."
+              "explanation": "Develops the knight to f6, controlling e4 and d5 and preparing to castle.",
+              "wrongMoves": [
+                {
+                  "uci": "e7e6",
+                  "san": "e6",
+                  "explanation": "The line's plan after Nf6 runs e6, c5, cxd4, Bb4+, with c5 as its central break. After e6 the plan runs Bd6, Nf6, Qxd6, dxc4, with no central pawn break in it.",
+                  "verdict": "falls-short"
+                }
+              ]
             },
             {
               "ply": 5,
@@ -1907,7 +1905,15 @@
               "uci": "c8g4",
               "fenBefore": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
               "fenAfter": "rn1qkb1r/ppp1pppp/5n2/3p4/3P1Bb1/4P3/PPP2PPP/RN1QKBNR w KQkq - 1 4",
-              "explanation": "Develops the bishop to g4, attacking the queen on d1 along the g4-f3-e2-d1 diagonal before White develops the knight."
+              "explanation": "Develops the bishop to g4, attacking the queen on d1 along the g4-f3-e2-d1 diagonal before White develops the knight.",
+              "wrongMoves": [
+                {
+                  "uci": "e7e6",
+                  "san": "e6",
+                  "explanation": "The line's plan after Bg4 runs e6, Bd6, Bxf3, O-O, with c5 as its central break. After e6 the plan still contains c5, so the position is not worse — what you leave behind is the line itself.",
+                  "verdict": "leaves-line"
+                }
+              ]
             },
             {
               "ply": 7,
@@ -1916,7 +1922,27 @@
               "uci": "f1e2",
               "fenBefore": "rn1qkb1r/ppp1pppp/5n2/3p4/3P1Bb1/4P3/PPP2PPP/RN1QKBNR w KQkq - 1 4",
               "fenAfter": "rn1qkb1r/ppp1pppp/5n2/3p4/3P1Bb1/4P3/PPP1BPPP/RN1QK1NR b KQkq - 2 4",
-              "explanation": "Blocks the bishop's diagonal and offers a trade, developing the bishop and neutralizing the pressure on the queen. Be2 interposes on the g4-d1 diagonal; Bd3 would not block the attack on the queen, so the pin must be answered on e2 before developing the knight."
+              "explanation": "Blocks the bishop's diagonal and offers a trade, developing the bishop and neutralizing the pressure on the queen. Be2 interposes on the g4-d1 diagonal; Bd3 would not block the attack on the queen, so the pin must be answered on e2 before developing the knight.",
+              "wrongMoves": [
+                {
+                  "uci": "g1f3",
+                  "san": "Nf3",
+                  "explanation": "The line's plan after Be2 runs Qxe2, Qb5+, Qxb7, Qxa7, with no central pawn break in it. After Nf3 the plan runs Nbd2, h3, Qxf3, Bb5+, with no central pawn break in it.",
+                  "verdict": "falls-short"
+                },
+                {
+                  "uci": "f2f3",
+                  "san": "f3",
+                  "explanation": "The line's plan after Be2 runs Qxe2, Qb5+, Qxb7, Qxa7, with no central pawn break in it. After f3 the plan turns on c4 and runs c4, dxc5, Nc3, Bd6, a different structure from the line's.",
+                  "verdict": "falls-short"
+                },
+                {
+                  "uci": "g1e2",
+                  "san": "Ne2",
+                  "explanation": "The line's plan after Be2 runs Nxe2, Nd2, O-O, c4, with c4 as its central break. After Ne2 the plan runs Nbc3, h3, Bxe2, Nb5, with no central pawn break in it.",
+                  "verdict": "falls-short"
+                }
+              ]
             },
             {
               "ply": 8,
@@ -1952,7 +1978,15 @@
               "uci": "g1f3",
               "fenBefore": "rn1qkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP1QPPP/RN2K1NR w KQkq - 0 6",
               "fenAfter": "rn1qkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP1QPPP/RN2K2R b KQkq - 1 6",
-              "explanation": "Develops the g1 knight to f3, supporting d4 and preparing to castle short."
+              "explanation": "Develops the g1 knight to f3, supporting d4 and preparing to castle short.",
+              "wrongMoves": [
+                {
+                  "uci": "b1d2",
+                  "san": "Nd2",
+                  "explanation": "The line's plan after Nf3 runs Nbd2, exd4, c3, O-O, with no central pawn break in it. After Nd2 the plan runs Ngf3, c3, O-O, dxc5, with no central pawn break in it.",
+                  "verdict": "falls-short"
+                }
+              ]
             },
             {
               "ply": 12,
@@ -1970,7 +2004,21 @@
               "uci": "f4g3",
               "fenBefore": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P1B2/4PN2/PPP1QPPP/RN2K2R w KQkq - 2 7",
               "fenAfter": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP1QPPP/RN2K2R b KQkq - 3 7",
-              "explanation": "Retreats the bishop to g3, keeping it safe and active on the diagonal toward d6."
+              "explanation": "Retreats the bishop to g3, keeping it safe and active on the diagonal toward d6.",
+              "wrongMoves": [
+                {
+                  "uci": "b1d2",
+                  "san": "Nbd2",
+                  "explanation": "The line's plan after Bg3 runs c4, hxg3, O-O, Nc3, with c4 as its central break. After Nbd2 the plan runs O-O, exf4, g3, c3, with no central pawn break in it.",
+                  "verdict": "falls-short"
+                },
+                {
+                  "uci": "c2c3",
+                  "san": "c3",
+                  "explanation": "The line's plan after Bg3 runs c4, dxc5, Nc3, cxd5, with c4 as its central break. After c3 the plan runs Nbd2, O-O, exf4, dxc5, with no central pawn break in it.",
+                  "verdict": "falls-short"
+                }
+              ]
             },
             {
               "ply": 14,
@@ -1979,7 +2027,21 @@
               "uci": "e8g8",
               "fenBefore": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP1QPPP/RN2K2R b KQkq - 3 7",
               "fenAfter": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP1QPPP/RN2K2R w KQ - 4 8",
-              "explanation": "Castles into safety, connecting the rooks and completing the kingside development."
+              "explanation": "Castles into safety, connecting the rooks and completing the kingside development.",
+              "wrongMoves": [
+                {
+                  "uci": "c7c5",
+                  "san": "c5",
+                  "explanation": "After c5 the engine answers dxc5, taking the pawn on c5. After O-O the answer is c4, and nothing is taken.",
+                  "verdict": "falls-short"
+                },
+                {
+                  "uci": "d6g3",
+                  "san": "Bxg3",
+                  "explanation": "After Bxg3 the engine answers hxg3, taking the bishop on g3. After O-O the answer is c4, and nothing is taken.",
+                  "verdict": "falls-short"
+                }
+              ]
             },
             {
               "ply": 15,
@@ -1988,7 +2050,21 @@
               "uci": "b1d2",
               "fenBefore": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP1QPPP/RN2K2R w KQ - 4 8",
               "fenAfter": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPPNQPPP/R3K2R b KQ - 5 8",
-              "explanation": "Develops the b1 knight to d2, supporting e4 and c4 and preparing to move the bishop to d3."
+              "explanation": "Develops the b1 knight to d2, supporting e4 and c4 and preparing to move the bishop to d3.",
+              "wrongMoves": [
+                {
+                  "uci": "e1g1",
+                  "san": "O-O",
+                  "explanation": "After O-O the engine answers Bxg3, taking the bishop on g3. After Nbd2 the answer is c5, and nothing is taken.",
+                  "verdict": "falls-short"
+                },
+                {
+                  "uci": "c2c3",
+                  "san": "c3",
+                  "explanation": "The line's plan after Nbd2 runs e4, dxc5, e5, Nb3, with e4 as its central break. After c3 the plan runs Nbd2, Bxd6, O-O, Rfb1, with no central pawn break in it.",
+                  "verdict": "falls-short"
+                }
+              ]
             },
             {
               "ply": 16,
@@ -2006,7 +2082,21 @@
               "uci": "c2c3",
               "fenBefore": "rn1q1rk1/pp3ppp/3bpn2/2pp4/3P4/4PNB1/PPPNQPPP/R3K2R w KQ - 0 9",
               "fenAfter": "rn1q1rk1/pp3ppp/3bpn2/2pp4/3P4/2P1PNB1/PP1NQPPP/R3K2R b KQ - 0 9",
-              "explanation": "Supports d4 with the c-pawn, completing the London pawn triangle and keeping the centre stable."
+              "explanation": "Supports d4 with the c-pawn, completing the London pawn triangle and keeping the centre stable.",
+              "wrongMoves": [
+                {
+                  "uci": "e1g1",
+                  "san": "O-O",
+                  "explanation": "After O-O the engine answers cxd4, taking the pawn on d4. After c3 the answer is Qb6, and nothing is taken.",
+                  "verdict": "falls-short"
+                },
+                {
+                  "uci": "g3d6",
+                  "san": "Bxd6",
+                  "explanation": "After Bxd6 the engine answers Qxd6, taking the bishop on d6. After c3 the answer is Qb6, and nothing is taken.",
+                  "verdict": "falls-short"
+                }
+              ]
             },
             {
               "ply": 18,
@@ -2015,7 +2105,15 @@
               "uci": "b8c6",
               "fenBefore": "rn1q1rk1/pp3ppp/3bpn2/2pp4/3P4/2P1PNB1/PP1NQPPP/R3K2R b KQ - 0 9",
               "fenAfter": "r2q1rk1/pp3ppp/2nbpn2/2pp4/3P4/2P1PNB1/PP1NQPPP/R3K2R w KQ - 1 10",
-              "explanation": "Develops the b8 knight and attacks d4, joining the c5 pawn in pressuring White's central anchor."
+              "explanation": "Develops the b8 knight and attacks d4, joining the c5 pawn in pressuring White's central anchor.",
+              "wrongMoves": [
+                {
+                  "uci": "c5d4",
+                  "san": "cxd4",
+                  "explanation": "After cxd4 the engine answers exd4, taking the pawn on d4. After Nc6 the answer is Bh4, and nothing is taken.",
+                  "verdict": "falls-short"
+                }
+              ]
             },
             {
               "ply": 19,
@@ -5838,16 +5936,6 @@
           "uci": "e2e3",
           "san": "e3",
           "explanation": "1.e3 is a passive move order: it blocks the c1 bishop's diagonal and does not fight for the centre; 1.e4 opens both the bishop and queen and claims the central squares first."
-        },
-        {
-          "uci": "d2d3",
-          "san": "d3",
-          "explanation": "e4 is what gives this opening its shape: it prepares d4, and every plan in the line follows from that. Play d3 and you can still get e4 in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line."
-        },
-        {
-          "uci": "g1h3",
-          "san": "Nh3",
-          "explanation": "e4 is what gives this opening its shape: it prepares e5, and every plan in the line follows from that. Play Nh3 and you can still get e4 in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line."
         }
       ]
     },
@@ -8319,7 +8407,15 @@
       "uci": "g8f6",
       "fenBefore": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
       "fenAfter": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
-      "explanation": "Develops the knight to f6, controlling e4 and d5 and preparing to castle."
+      "explanation": "Develops the knight to f6, controlling e4 and d5 and preparing to castle.",
+      "wrongMoves": [
+        {
+          "uci": "e7e6",
+          "san": "e6",
+          "explanation": "The line's plan after Nf6 runs e6, c5, cxd4, Bb4+, with c5 as its central break. After e6 the plan runs Bd6, Nf6, Qxd6, dxc4, with no central pawn break in it.",
+          "verdict": "falls-short"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#5",
@@ -8352,7 +8448,15 @@
       "uci": "c8g4",
       "fenBefore": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
       "fenAfter": "rn1qkb1r/ppp1pppp/5n2/3p4/3P1Bb1/4P3/PPP2PPP/RN1QKBNR w KQkq - 1 4",
-      "explanation": "Develops the bishop to g4, attacking the queen on d1 along the g4-f3-e2-d1 diagonal before White develops the knight."
+      "explanation": "Develops the bishop to g4, attacking the queen on d1 along the g4-f3-e2-d1 diagonal before White develops the knight.",
+      "wrongMoves": [
+        {
+          "uci": "e7e6",
+          "san": "e6",
+          "explanation": "The line's plan after Bg4 runs e6, Bd6, Bxf3, O-O, with c5 as its central break. After e6 the plan still contains c5, so the position is not worse — what you leave behind is the line itself.",
+          "verdict": "leaves-line"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#7",
@@ -8365,7 +8469,27 @@
       "uci": "f1e2",
       "fenBefore": "rn1qkb1r/ppp1pppp/5n2/3p4/3P1Bb1/4P3/PPP2PPP/RN1QKBNR w KQkq - 1 4",
       "fenAfter": "rn1qkb1r/ppp1pppp/5n2/3p4/3P1Bb1/4P3/PPP1BPPP/RN1QK1NR b KQkq - 2 4",
-      "explanation": "Blocks the bishop's diagonal and offers a trade, developing the bishop and neutralizing the pressure on the queen. Be2 interposes on the g4-d1 diagonal; Bd3 would not block the attack on the queen, so the pin must be answered on e2 before developing the knight."
+      "explanation": "Blocks the bishop's diagonal and offers a trade, developing the bishop and neutralizing the pressure on the queen. Be2 interposes on the g4-d1 diagonal; Bd3 would not block the attack on the queen, so the pin must be answered on e2 before developing the knight.",
+      "wrongMoves": [
+        {
+          "uci": "g1f3",
+          "san": "Nf3",
+          "explanation": "The line's plan after Be2 runs Qxe2, Qb5+, Qxb7, Qxa7, with no central pawn break in it. After Nf3 the plan runs Nbd2, h3, Qxf3, Bb5+, with no central pawn break in it.",
+          "verdict": "falls-short"
+        },
+        {
+          "uci": "f2f3",
+          "san": "f3",
+          "explanation": "The line's plan after Be2 runs Qxe2, Qb5+, Qxb7, Qxa7, with no central pawn break in it. After f3 the plan turns on c4 and runs c4, dxc5, Nc3, Bd6, a different structure from the line's.",
+          "verdict": "falls-short"
+        },
+        {
+          "uci": "g1e2",
+          "san": "Ne2",
+          "explanation": "The line's plan after Be2 runs Nxe2, Nd2, O-O, c4, with c4 as its central break. After Ne2 the plan runs Nbc3, h3, Bxe2, Nb5, with no central pawn break in it.",
+          "verdict": "falls-short"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#8",
@@ -8417,7 +8541,15 @@
       "uci": "g1f3",
       "fenBefore": "rn1qkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP1QPPP/RN2K1NR w KQkq - 0 6",
       "fenAfter": "rn1qkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP1QPPP/RN2K2R b KQkq - 1 6",
-      "explanation": "Develops the g1 knight to f3, supporting d4 and preparing to castle short."
+      "explanation": "Develops the g1 knight to f3, supporting d4 and preparing to castle short.",
+      "wrongMoves": [
+        {
+          "uci": "b1d2",
+          "san": "Nd2",
+          "explanation": "The line's plan after Nf3 runs Nbd2, exd4, c3, O-O, with no central pawn break in it. After Nd2 the plan runs Ngf3, c3, O-O, dxc5, with no central pawn break in it.",
+          "verdict": "falls-short"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#12",
@@ -8443,7 +8575,21 @@
       "uci": "f4g3",
       "fenBefore": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P1B2/4PN2/PPP1QPPP/RN2K2R w KQkq - 2 7",
       "fenAfter": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP1QPPP/RN2K2R b KQkq - 3 7",
-      "explanation": "Retreats the bishop to g3, keeping it safe and active on the diagonal toward d6."
+      "explanation": "Retreats the bishop to g3, keeping it safe and active on the diagonal toward d6.",
+      "wrongMoves": [
+        {
+          "uci": "b1d2",
+          "san": "Nbd2",
+          "explanation": "The line's plan after Bg3 runs c4, hxg3, O-O, Nc3, with c4 as its central break. After Nbd2 the plan runs O-O, exf4, g3, c3, with no central pawn break in it.",
+          "verdict": "falls-short"
+        },
+        {
+          "uci": "c2c3",
+          "san": "c3",
+          "explanation": "The line's plan after Bg3 runs c4, dxc5, Nc3, cxd5, with c4 as its central break. After c3 the plan runs Nbd2, O-O, exf4, dxc5, with no central pawn break in it.",
+          "verdict": "falls-short"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#14",
@@ -8456,7 +8602,21 @@
       "uci": "e8g8",
       "fenBefore": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP1QPPP/RN2K2R b KQkq - 3 7",
       "fenAfter": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP1QPPP/RN2K2R w KQ - 4 8",
-      "explanation": "Castles into safety, connecting the rooks and completing the kingside development."
+      "explanation": "Castles into safety, connecting the rooks and completing the kingside development.",
+      "wrongMoves": [
+        {
+          "uci": "c7c5",
+          "san": "c5",
+          "explanation": "After c5 the engine answers dxc5, taking the pawn on c5. After O-O the answer is c4, and nothing is taken.",
+          "verdict": "falls-short"
+        },
+        {
+          "uci": "d6g3",
+          "san": "Bxg3",
+          "explanation": "After Bxg3 the engine answers hxg3, taking the bishop on g3. After O-O the answer is c4, and nothing is taken.",
+          "verdict": "falls-short"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#15",
@@ -8469,7 +8629,21 @@
       "uci": "b1d2",
       "fenBefore": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP1QPPP/RN2K2R w KQ - 4 8",
       "fenAfter": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPPNQPPP/R3K2R b KQ - 5 8",
-      "explanation": "Develops the b1 knight to d2, supporting e4 and c4 and preparing to move the bishop to d3."
+      "explanation": "Develops the b1 knight to d2, supporting e4 and c4 and preparing to move the bishop to d3.",
+      "wrongMoves": [
+        {
+          "uci": "e1g1",
+          "san": "O-O",
+          "explanation": "After O-O the engine answers Bxg3, taking the bishop on g3. After Nbd2 the answer is c5, and nothing is taken.",
+          "verdict": "falls-short"
+        },
+        {
+          "uci": "c2c3",
+          "san": "c3",
+          "explanation": "The line's plan after Nbd2 runs e4, dxc5, e5, Nb3, with e4 as its central break. After c3 the plan runs Nbd2, Bxd6, O-O, Rfb1, with no central pawn break in it.",
+          "verdict": "falls-short"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#16",
@@ -8495,7 +8669,21 @@
       "uci": "c2c3",
       "fenBefore": "rn1q1rk1/pp3ppp/3bpn2/2pp4/3P4/4PNB1/PPPNQPPP/R3K2R w KQ - 0 9",
       "fenAfter": "rn1q1rk1/pp3ppp/3bpn2/2pp4/3P4/2P1PNB1/PP1NQPPP/R3K2R b KQ - 0 9",
-      "explanation": "Supports d4 with the c-pawn, completing the London pawn triangle and keeping the centre stable."
+      "explanation": "Supports d4 with the c-pawn, completing the London pawn triangle and keeping the centre stable.",
+      "wrongMoves": [
+        {
+          "uci": "e1g1",
+          "san": "O-O",
+          "explanation": "After O-O the engine answers cxd4, taking the pawn on d4. After c3 the answer is Qb6, and nothing is taken.",
+          "verdict": "falls-short"
+        },
+        {
+          "uci": "g3d6",
+          "san": "Bxd6",
+          "explanation": "After Bxd6 the engine answers Qxd6, taking the bishop on d6. After c3 the answer is Qb6, and nothing is taken.",
+          "verdict": "falls-short"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#18",
@@ -8508,7 +8696,15 @@
       "uci": "b8c6",
       "fenBefore": "rn1q1rk1/pp3ppp/3bpn2/2pp4/3P4/2P1PNB1/PP1NQPPP/R3K2R b KQ - 0 9",
       "fenAfter": "r2q1rk1/pp3ppp/2nbpn2/2pp4/3P4/2P1PNB1/PP1NQPPP/R3K2R w KQ - 1 10",
-      "explanation": "Develops the b8 knight and attacks d4, joining the c5 pawn in pressuring White's central anchor."
+      "explanation": "Develops the b8 knight and attacks d4, joining the c5 pawn in pressuring White's central anchor.",
+      "wrongMoves": [
+        {
+          "uci": "c5d4",
+          "san": "cxd4",
+          "explanation": "After cxd4 the engine answers exd4, taking the pawn on d4. After Nc6 the answer is Bh4, and nothing is taken.",
+          "verdict": "falls-short"
+        }
+      ]
     },
     {
       "id": "london-system/bg4-pin#19",

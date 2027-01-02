@@ -309,7 +309,11 @@ export function applyMistakeExplanations(openings, catalog) {
       applied.push({ lineId, ply, uci, status: 'already-documented' });
       continue;
     }
-    move.wrongMoves = [...wrongMoves, { uci, san: played.san, explanation: explanation.trim() }];
+    // `verdict` travels with the note so the app can label it honestly: a move
+    // that keeps the same plan is a departure from the line, not a mistake, and
+    // must not be shown under a "why this falls short" heading.
+    const verdict = entry.verdict === 'leaves-line' ? 'leaves-line' : 'falls-short';
+    move.wrongMoves = [...wrongMoves, { uci, san: played.san, explanation: explanation.trim(), verdict }];
     applied.push({ lineId, ply, uci, status: 'added' });
   }
 

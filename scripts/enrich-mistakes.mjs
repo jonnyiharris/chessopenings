@@ -165,7 +165,15 @@ function readPlan(fen, ucis, ownColour) {
   // attribute the opponent's moves to the learner (it reported Black's ...Nxc3
   // as a White move). The move's own colour cannot drift.
   const ownPlies = played.filter((move) => move.colour === ownColour);
-  const centralPushes = ownPlies.filter((move) => move.piece === 'p' && CENTRE_SQUARES.has(move.to));
+  // A *break* is a forward pawn push into the centre. A capture is not a break:
+  // counting them made the notes call dxc5 and exf4 "the central break", which
+  // reads as nonsense because those are exchanges, not space-gaining pushes.
+  const centralPushes = ownPlies.filter((move) => {
+    if (move.piece !== 'p' || move.captured) return false;
+    if (!CENTRE_SQUARES.has(move.to)) return false;
+    const forward = move.colour === 'w' ? Number(move.to[1]) > Number(move.from[1]) : Number(move.to[1]) < Number(move.from[1]);
+    return forward;
+  });
   return {
     own: ownPlies,
     firstCentralPush: centralPushes[0] ?? null,
@@ -190,6 +198,7 @@ function replay(fen, ucis) {
         san: move.san,
         piece: move.piece,
         colour: move.color,
+        captured: move.captured ?? null,
         from: move.from,
         to: move.to,
         isCastle: /^O-O/.test(move.san),
@@ -201,69 +210,83 @@ function replay(fen, ucis) {
   return { played, chess };
 }
 
+/** The opponent's immediate reply in a variation, with its capture details. */
+function firstReply(fen, pv) {
+  if (!pv.length) return null;
+  return replay(fen, [pv[0]]).played[0] ?? null;
+}
+
+const PIECE_WORDS = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
 /**
- * Build the note from measured facts about the two plans.
+ * Build the note from measured facts, with one hard rule: never assert that a
+ * move "prepares" or "unlocks" something unless the engine's plan actually
+ * changes because of it.
  *
- * Deliberately plan-shaped, not score-shaped: the engine's score at this depth
- * often prefers the very sideline it is meant to condemn, so quoting it teaches
- * nothing and can even mislead. What is reliable is what the continuation does.
+ * The earlier version skipped that check and produced confidently false notes —
+ * "O-O prepares c5", "Nf6 prepares c5", "Bg3 prepares c4". The pattern was to
+ * find the first central pawn push anywhere in the engine's continuation and
+ * credit the move with it, which is not a relationship the data supports.
  */
-function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tryMove, moveNumber }) {
+function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tryMove, replyToAttempt, replyToLine }) {
   const sentences = [];
 
-  // 1. The repertoire move's point, named by the plan it unlocks.
-  const lineCentral = linePlan.firstCentralPush;
-  if (lineCentral) {
-    sentences.push(
-      `${expectedSan} is what gives this opening its shape: it prepares ${lineCentral.san}, and every plan in the line follows from that.`,
-    );
+  const breakAfterLine = linePlan.firstCentralPush;
+  const breakAfterAttempt = attemptPlan.firstCentralPush;
+  const lineOwn = linePlan.own.slice(0, 4).map((move) => move.san).join(', ');
+  const attemptOwn = attemptPlan.own.slice(0, 4).map((move) => move.san).join(', ');
+
+  // A concrete, checkable consequence beats any talk about plans: if the
+  // engine's immediate answer to the learner's move is a capture, that is the
+  // most useful thing to say, and it is a fact rather than an inference.
+  if (replyToAttempt?.captured) {
+    const taken = PIECE_WORDS[replyToAttempt.captured] ?? 'piece';
+    sentences.push(`After ${attemptSan} the engine answers ${replyToAttempt.san}, taking the ${taken} on ${replyToAttempt.to}.`);
+    const sameCapture = Boolean(replyToLine?.captured) && replyToLine.captured === replyToAttempt.captured;
+    if (sameCapture) {
+      sentences.push(`The line's answer is ${replyToLine.san} as well, so that capture is there either way.`);
+    } else if (!replyToLine?.captured) {
+      sentences.push(`After ${expectedSan} the answer is ${replyToLine ? replyToLine.san : 'not that'}, and nothing is taken.`);
+    } else {
+      const lineTaken = PIECE_WORDS[replyToLine.captured] ?? 'piece';
+      sentences.push(`The line allows a capture too (${replyToLine.san}), but of a ${lineTaken} rather than a ${taken}.`);
+    }
+    if (tryMove && tryMove.san === expectedSan) {
+      sentences.push(`The engine plays ${expectedSan} next regardless.`);
+    }
+    return { text: sentences.join(' '), verdict: sameCapture ? 'leaves-line' : 'falls-short' };
   }
 
-  // 2. What the learner ends up doing instead — described as a plan, not a list.
-  const attemptSequence = attemptPlan.own.slice(0, 4).map((move) => move.san);
-  const attemptCentral = attemptPlan.firstCentralPush;
-  const stillReachesLineMove = attemptSequence.includes(expectedSan);
-
-  if (stillReachesLineMove) {
-    sentences.push(
-      `Play ${attemptSan} and you can still get ${expectedSan} in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line.`,
-    );
-  } else if (attemptCentral && lineCentral && attemptCentral.san !== lineCentral.san) {
-    sentences.push(
-      `Play ${attemptSan} and you steer the game towards ${attemptCentral.san} as your break instead, which is a different opening from the one you were practising.`,
-    );
-  } else if (attemptCentral) {
-    sentences.push(
-      `Play ${attemptSan} and you can still reach ${attemptCentral.san}, but it arrives later and after the opponent has had a free say in the centre.`,
-    );
-  } else if (attemptSequence.length) {
-    sentences.push(
-      `Play ${attemptSan} and no central pawn break appears at all in the plan that follows — ${attemptSequence.join(', ')} is all the centre you get, which is the real cost of the move rather than any evaluation number.`,
-    );
+  // Otherwise report the two continuations as they are. No causal verbs: a
+  // central push appearing later in a variation is not evidence that the move
+  // was played to make it possible, and saying so produced notes like
+  // "O-O prepares c5" that read as confident nonsense.
+  if (breakAfterLine) {
+    sentences.push(`The line's plan after ${expectedSan} runs ${lineOwn}${lineOwn ? ', ' : ''}with ${breakAfterLine.san} as its central break.`);
+  } else if (lineOwn) {
+    sentences.push(`The line's plan after ${expectedSan} runs ${lineOwn}, with no central pawn break in it.`);
   }
 
-  // 3. Wasted tempo: the sharpest concrete point when the engine wants it back.
+  const samePlanAsLine =
+    Boolean(breakAfterAttempt) && Boolean(breakAfterLine) && breakAfterAttempt.san === breakAfterLine.san;
+
+  if (samePlanAsLine) {
+    sentences.push(`After ${attemptSan} the plan still contains ${breakAfterAttempt.san}, so the position is not worse — what you leave behind is the line itself.`);
+  } else if (breakAfterAttempt) {
+    sentences.push(`After ${attemptSan} the plan turns on ${breakAfterAttempt.san}${attemptOwn ? ` and runs ${attemptOwn}` : ''}, a different structure from the line's.`);
+  } else if (attemptOwn) {
+    sentences.push(`After ${attemptSan} the plan runs ${attemptOwn}, with no central pawn break in it.`);
+  }
+
   if (tryMove && tryMove.san === expectedSan) {
-    sentences.push(
-      `The engine plays ${expectedSan} almost at once regardless, so ${attemptSan} has simply given the opponent a free move.`,
-    );
+    sentences.push(`The engine plays ${expectedSan} next regardless.`);
   }
 
-  // 4. Development, only when the gap is stark enough to describe.
-  if (attemptPlan.developingMoves.length === 0 && linePlan.developingMoves.length > 1) {
-    sentences.push(
-      `Nothing gets developed in the continuation either, whereas the line reaches ${linePlan.developingMoves
-        .slice(0, 3)
-        .map((move) => move.san)
-        .join(', ')}.`,
-    );
-  }
-
-  if (linePlan.castled && !attemptPlan.castled) {
-    sentences.push(`The line's version gets the king castled within the same span; this one never gets that far.`);
-  }
-
-  return sentences.join(' ');
+  // The verdict decides the heading in the app, so the label cannot contradict
+  // the note: a move that keeps the plan is a departure from the line, not a
+  // mistake, and must not be presented as one.
+  const verdict = samePlanAsLine ? 'leaves-line' : 'falls-short';
+  return { text: sentences.join(' '), verdict };
 }
 
 /** Optional: hand the plan facts to a local model so they read like prose. */
@@ -309,6 +332,12 @@ async function rewriteWithLlm(facts, attemptSan, expectedSan) {
   if (!text.includes(attemptSan)) throw new Error('LLM dropped the played move');
   if (/[+\u2212]\d+\.\d\d|centipawn|pawns? (up|down|behind)/.test(text)) {
     throw new Error('LLM reintroduced score-based language');
+  }
+  // The word that produced the false notes ("Bg3 prepares c4"). Generated facts
+  // only say a break is "on the agenda" and only when the plan verifiably
+  // changes, so a rewrite reaching for "prepares" is inventing causality.
+  if (/\bprepares\b|\bunlocks\b/i.test(text)) {
+    throw new Error('LLM reintroduced an unverified causal claim');
   }
   return text;
 }
@@ -412,7 +441,7 @@ async function main() {
     process.exit(2);
   }
 
-  const mistakes = await loadMistakes(args.file);
+  const mistakes = (await loadMistakes(args.file)).slice(0, args.limit);
   if (mistakes.length === 0) {
     console.log('No mistakes in that input.');
     return;
@@ -433,6 +462,7 @@ async function main() {
 
   const { js, dir } = await prepareEngine();
   const engine = createEngineProcess(js);
+  activeEngine = engine.child;
   engine.send('uci');
   await engine.waitFor((line) => line.includes('uciok'), 20000);
 
@@ -461,25 +491,27 @@ async function main() {
       continue;
     }
 
-    // Read both plans from the engine's continuations rather than comparing
+    // Read the plans from the engine's continuations rather than comparing
     // scores: the numbers at this depth are noise and often favour the mistake.
+    // Only two positions are analysed — the one the learner's move leads to and
+    // the one the line's move leads to. The note never claims a move *caused* a
+    // plan, so analysing the position before the move adds cost and no value.
+    const learnerColour = mistake.fenBefore.split(' ')[1];
     const after = await evaluate(engine, attempt.fenAfter);
     const inLine = await evaluate(engine, move.fenAfter);
-    // readPlan picks out the moves belonging to `ownColour` from the variation,
-    // skipping the opponent's replies. That is the learner.
-    const learnerColour = mistake.fenBefore.split(' ')[1];
     const attemptPlan = readPlan(attempt.fenAfter, after.pv, learnerColour);
     const linePlan = readPlan(move.fenAfter, inLine.pv, learnerColour);
     // Would the engine play the repertoire move back immediately?
     const replySan = after.bestMove ? legalSan(attempt.fenAfter, after.bestMove).san : null;
 
-    const facts = composeExplanation({
+    const { text: facts, verdict } = composeExplanation({
       attemptSan: attempt.san,
       expectedSan: mistake.expectedSan || move.san,
       attemptPlan,
       linePlan,
+      replyToAttempt: firstReply(attempt.fenAfter, after.pv),
+      replyToLine: firstReply(move.fenAfter, inLine.pv),
       tryMove: replySan ? { san: replySan } : null,
-      moveNumber: Math.ceil(mistake.ply / 2),
     });
 
     let explanation = facts;
@@ -500,6 +532,7 @@ async function main() {
       san: attempt.san,
       explanation,
       source,
+      verdict,
       // The two plans, kept for inspection: they are what the note is built from.
       plan: {
         afterMistake: attemptPlan.own.map((m) => m.san),
@@ -539,7 +572,19 @@ async function main() {
   console.log('Now run: npm run build && sudo systemctl restart chessopenings');
 }
 
+/** Tracks the running engine so a failure can never leave it holding the loop open. */
+let activeEngine = null;
+
 main().catch((error) => {
   console.error(`enrich-mistakes failed: ${error.message}`);
-  process.exitCode = 1;
+  if (process.env.ENRICH_DEBUG) console.error(error.stack);
+  // A spawned engine keeps the event loop alive: without this the process sits
+  // idle forever after an error instead of exiting, which silently wedged the
+  // upload → enrich → rebuild pipeline.
+  try {
+    activeEngine?.kill('SIGKILL');
+  } catch {
+    /* already gone */
+  }
+  process.exit(1);
 });

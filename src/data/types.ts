@@ -5,6 +5,11 @@ export interface WrongMove {
   uci: string;
   san: string;
   explanation: string;
+  /**
+   * How the note should be presented. Generated notes set this so a move that
+   * leaves the line without being worse is not labelled a mistake.
+   */
+  verdict?: 'leaves-line' | 'falls-short';
 }
 
 export interface MoveRecord {

@@ -2,52 +2,409 @@
   "version": 1,
   "explanations": [
     {
-      "lineId": "italian-game/classical-bg5-pin",
-      "ply": 1,
-      "uci": "d2d3",
-      "san": "d3",
-      "explanation": "e4 is what gives this opening its shape: it prepares d4, and every plan in the line follows from that. Play d3 and you can still get e4 in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line.",
+      "lineId": "london-system/bg4-pin",
+      "ply": 17,
+      "uci": "e1g1",
+      "san": "O-O",
+      "explanation": "After O-O the engine answers cxd4, taking the pawn on d4. After c3 the answer is Qb6, and nothing is taken.",
       "source": "plan",
+      "verdict": "falls-short",
       "plan": {
         "afterMistake": [
-          "Nf3",
-          "c4",
-          "e4",
-          "Be2",
-          "Nc3"
+          "exd4",
+          "c3",
+          "Rab1",
+          "Ne5",
+          "Rfe1"
         ],
         "inLine": [
-          "Nf3",
-          "d4",
-          "Nxd4",
+          "Bxd6",
+          "O-O",
+          "Rfb1",
+          "a4",
+          "c4",
+          "cxd5"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 15,
+      "uci": "e1g1",
+      "san": "O-O",
+      "explanation": "After O-O the engine answers Bxg3, taking the bishop on g3. After Nbd2 the answer is c5, and nothing is taken.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "hxg3",
+          "dxc5",
+          "c4",
+          "cxd5",
           "Nc3",
-          "Nxc6",
-          "Bd3"
+          "Qb5"
+        ],
+        "inLine": [
+          "e4",
+          "dxc5",
+          "e5",
+          "Nb3",
+          "Nxc5",
+          "c3"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 13,
+      "uci": "b1d2",
+      "san": "Nbd2",
+      "explanation": "The line's plan after Bg3 runs c4, hxg3, O-O, Nc3, with c4 as its central break. After Nbd2 the plan runs O-O, exf4, g3, c3, with no central pawn break in it.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "O-O",
+          "exf4",
+          "g3",
+          "c3",
+          "Ne5",
+          "cxd4"
+        ],
+        "inLine": [
+          "c4",
+          "hxg3",
+          "O-O",
+          "Nc3",
+          "Rfd1",
+          "e4"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 7,
+      "uci": "g1f3",
+      "san": "Nf3",
+      "explanation": "The line's plan after Be2 runs Qxe2, Qb5+, Qxb7, Qxa7, with no central pawn break in it. After Nf3 the plan runs Nbd2, h3, Qxf3, Bb5+, with no central pawn break in it.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Nbd2",
+          "h3",
+          "Qxf3",
+          "Bb5+",
+          "c3",
+          "exd4"
+        ],
+        "inLine": [
+          "Qxe2",
+          "Qb5+",
+          "Qxb7",
+          "Qxa7",
+          "Nf3",
+          "O-O"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 7,
+      "uci": "f2f3",
+      "san": "f3",
+      "explanation": "The line's plan after Be2 runs Qxe2, Qb5+, Qxb7, Qxa7, with no central pawn break in it. After f3 the plan turns on c4 and runs c4, dxc5, Nc3, Bd6, a different structure from the line's.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "c4",
+          "dxc5",
+          "Nc3",
+          "Bd6",
+          "cxb6",
+          "Bxf8"
+        ],
+        "inLine": [
+          "Qxe2",
+          "Qb5+",
+          "Qxb7",
+          "Qxa7",
+          "Nf3",
+          "O-O"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 14,
+      "uci": "c7c5",
+      "san": "c5",
+      "explanation": "After c5 the engine answers dxc5, taking the pawn on c5. After O-O the answer is c4, and nothing is taken.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Bxc5",
+          "Nc6",
+          "dxc4",
+          "O-O",
+          "Be7"
+        ],
+        "inLine": [
+          "c5",
+          "Bxc5",
+          "dxc4",
+          "Qd5",
+          "Nc6"
         ]
       },
       "seen": 2
     },
     {
-      "lineId": "italian-game/classical-bg5-pin",
-      "ply": 1,
-      "uci": "g1h3",
-      "san": "Nh3",
-      "explanation": "e4 is what gives this opening its shape: it prepares e5, and every plan in the line follows from that. Play Nh3 and you can still get e4 in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line.",
+      "lineId": "london-system/bg4-pin",
+      "ply": 6,
+      "uci": "e7e6",
+      "san": "e6",
+      "explanation": "The line's plan after Bg4 runs e6, Bd6, Bxf3, O-O, with c5 as its central break. After e6 the plan still contains c5, so the position is not worse — what you leave behind is the line itself.",
       "source": "plan",
+      "verdict": "leaves-line",
       "plan": {
         "afterMistake": [
-          "d4",
-          "c3",
-          "Nxc3",
-          "e4",
-          "Be2",
+          "Bd6",
+          "O-O",
+          "c5",
+          "Bxe5",
+          "a6"
+        ],
+        "inLine": [
+          "e6",
+          "Bd6",
+          "Bxf3",
+          "O-O",
+          "c5",
+          "cxd4"
+        ]
+      },
+      "seen": 2
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 14,
+      "uci": "d6g3",
+      "san": "Bxg3",
+      "explanation": "After Bxg3 the engine answers hxg3, taking the bishop on g3. After O-O the answer is c4, and nothing is taken.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Nbd7",
+          "O-O",
+          "c6",
+          "h6",
+          "Qc7"
+        ],
+        "inLine": [
+          "c5",
+          "Qa5+",
+          "Qxc5",
+          "Nxd5",
+          "Qxd5",
+          "Bxg3"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 4,
+      "uci": "e7e6",
+      "san": "e6",
+      "explanation": "The line's plan after Nf6 runs e6, c5, cxd4, Bb4+, with c5 as its central break. After e6 the plan runs Bd6, Nf6, Qxd6, dxc4, with no central pawn break in it.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Bd6",
+          "Nf6",
+          "Qxd6",
+          "dxc4",
           "O-O"
         ],
         "inLine": [
-          "Nf3",
-          "Be2",
+          "e6",
+          "c5",
+          "cxd4",
+          "Bb4+",
           "O-O",
-          "e5"
+          "Nc6"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 17,
+      "uci": "g3d6",
+      "san": "Bxd6",
+      "explanation": "After Bxd6 the engine answers Qxd6, taking the bishop on d6. After c3 the answer is Qb6, and nothing is taken.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "O-O",
+          "dxc5",
+          "c4",
+          "Rfc1",
+          "a4",
+          "g3"
+        ],
+        "inLine": [
+          "Bxd6",
+          "O-O",
+          "Rfb1",
+          "a4",
+          "c4",
+          "exd4"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 15,
+      "uci": "c2c3",
+      "san": "c3",
+      "explanation": "The line's plan after Nbd2 runs e4, dxc5, e5, Nb3, with e4 as its central break. After c3 the plan runs Nbd2, Bxd6, O-O, Rfb1, with no central pawn break in it.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Nbd2",
+          "Bxd6",
+          "O-O",
+          "Rfb1",
+          "a4",
+          "Rc1"
+        ],
+        "inLine": [
+          "e4",
+          "dxc5",
+          "e5",
+          "Nb3",
+          "c3",
+          "Nxc5"
+        ]
+      },
+      "seen": 3
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 13,
+      "uci": "c2c3",
+      "san": "c3",
+      "explanation": "The line's plan after Bg3 runs c4, dxc5, Nc3, cxd5, with c4 as its central break. After c3 the plan runs Nbd2, O-O, exf4, dxc5, with no central pawn break in it.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Nbd2",
+          "O-O",
+          "exf4",
+          "dxc5",
+          "Rab1"
+        ],
+        "inLine": [
+          "c4",
+          "dxc5",
+          "Nc3",
+          "cxd5",
+          "Nxd5",
+          "O-O"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 11,
+      "uci": "b1d2",
+      "san": "Nd2",
+      "explanation": "The line's plan after Nf3 runs Nbd2, exd4, c3, O-O, with no central pawn break in it. After Nd2 the plan runs Ngf3, c3, O-O, dxc5, with no central pawn break in it.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Ngf3",
+          "c3",
+          "O-O",
+          "dxc5",
+          "a3",
+          "b4"
+        ],
+        "inLine": [
+          "Nbd2",
+          "exd4",
+          "c3",
+          "O-O"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 7,
+      "uci": "g1e2",
+      "san": "Ne2",
+      "explanation": "The line's plan after Be2 runs Nxe2, Nd2, O-O, c4, with c4 as its central break. After Ne2 the plan runs Nbc3, h3, Bxe2, Nb5, with no central pawn break in it.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Nbc3",
+          "h3",
+          "Bxe2",
+          "Nb5",
+          "O-O"
+        ],
+        "inLine": [
+          "Nxe2",
+          "Nd2",
+          "O-O",
+          "c4",
+          "Nc3",
+          "cxd5"
+        ]
+      },
+      "seen": 1
+    },
+    {
+      "lineId": "london-system/bg4-pin",
+      "ply": 18,
+      "uci": "c5d4",
+      "san": "cxd4",
+      "explanation": "After cxd4 the engine answers exd4, taking the pawn on d4. After Nc6 the answer is Bh4, and nothing is taken.",
+      "source": "plan",
+      "verdict": "falls-short",
+      "plan": {
+        "afterMistake": [
+          "Nc6",
+          "Rc8",
+          "Qxd6",
+          "Ne7",
+          "Qa6"
+        ],
+        "inLine": [
+          "cxd4",
+          "Be7",
+          "Nd7",
+          "Nxe7",
+          "Re8"
         ]
       },
       "seen": 1

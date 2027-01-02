@@ -2285,6 +2285,12 @@ h4 {
   .study-stage > .board-column {
     width: min(100%, calc(100dvh - 330px));
     margin: 0 auto;
+    /* The page scrolls as one, but the board pins to the top so it stays in
+       view while the rest of a long note is read — no nested scroll container,
+       so no text can be hidden or sliced. */
+    position: sticky;
+    top: 6px;
+    z-index: 2;
   }
 
   .view-top.is-compact {
@@ -2317,16 +2323,15 @@ h4 {
     font-size: 11px;
   }
 
-  /* Long notes are never truncated on a phone. The panel scrolls inside its own
-     box so the board above it stays put; the old -webkit-line-clamp cut the end
-     of longer explanations off with no way to read them. */
+  /* Long notes are never truncated on a phone, and never sliced off by a
+     scroll container either: the comment panel is allowed to grow and the page
+     scrolls as one. An earlier attempt clamped the text (which silently cut the
+     final sentence) and a later one gave the panel its own max-height and
+     overflow (which sliced the last card at the screen edge, looking exactly
+     like the bug it replaced). One continuous scroll is the only version that
+     cannot hide text. */
   .board-comment {
-    max-height: clamp(150px, calc(100dvh - 448px), 55dvh);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    padding-right: 2px;
+    min-height: 0;
   }
 
   /* Compact commentary: drop decorative chrome, keep what is instructive. */

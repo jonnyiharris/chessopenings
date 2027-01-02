@@ -179,8 +179,14 @@ function commonWrongMove(
 }
 
 function renderWrongMoveNote(wrong: WrongMove, fenBefore: string): string {
+  // The heading follows the note's own verdict. Calling a move that keeps the
+  // plan "falls short" would contradict the paragraph underneath it.
+  const heading =
+    wrong.verdict === 'leaves-line'
+      ? `Why ${escapeHtml(wrong.san)} isn't the line`
+      : `Why ${escapeHtml(wrong.san)} falls short`;
   return `<div class="wrong-move-note">
-    <h3>Why ${escapeHtml(wrong.san)} falls short</h3>
+    <h3>${heading}</h3>
     <p>${renderCommentText(wrong.explanation, fenBefore)}</p>
   </div>`;
 }
