@@ -2317,6 +2317,18 @@ h4 {
     font-size: 11px;
   }
 
+  /* Long notes are never truncated on a phone. The panel scrolls inside its own
+     box so the board above it stays put; the old -webkit-line-clamp cut the end
+     of longer explanations off with no way to read them. */
+  .board-comment {
+    max-height: clamp(150px, calc(100dvh - 448px), 55dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-right: 2px;
+  }
+
   /* Compact commentary: drop decorative chrome, keep what is instructive. */
   .board-comment .last-move-card {
     padding: 9px 11px 10px;
@@ -2330,14 +2342,6 @@ h4 {
   .board-comment .last-move-text {
     font-size: 12.5px;
     line-height: 1.42;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .board-comment .last-move-card.is-active .last-move-text {
-    -webkit-line-clamp: 5;
   }
 
   .board-comment .feedback {
@@ -2381,10 +2385,6 @@ h4 {
   .board-comment .wrong-move-note p {
     font-size: 12.5px;
     line-height: 1.45;
-    display: -webkit-box;
-    -webkit-line-clamp: 5;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
   .board-comment .button-row {
