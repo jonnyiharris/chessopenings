@@ -4,11 +4,52 @@
     {
       "lineId": "italian-game/classical-bg5-pin",
       "ply": 1,
-      "uci": "a2a3",
-      "san": "a3",
-      "explanation": "a3 gives up about 0.4 pawns compared with e4: the position is +0.31 before the move and \u22120.11 after it. This is an inaccuracy \u2014 playable, but it concedes ground. The best reply is e5.",
-      "source": "engine",
-      "lossPawns": 0.42,
+      "uci": "d2d3",
+      "san": "d3",
+      "explanation": "e4 is what gives this opening its shape: it prepares d4, and every plan in the line follows from that. Play d3 and you can still get e4 in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line.",
+      "source": "plan",
+      "plan": {
+        "afterMistake": [
+          "Nf3",
+          "c4",
+          "e4",
+          "Be2",
+          "Nc3"
+        ],
+        "inLine": [
+          "Nf3",
+          "d4",
+          "Nxd4",
+          "Nc3",
+          "Nxc6",
+          "Bd3"
+        ]
+      },
+      "seen": 2
+    },
+    {
+      "lineId": "italian-game/classical-bg5-pin",
+      "ply": 1,
+      "uci": "g1h3",
+      "san": "Nh3",
+      "explanation": "e4 is what gives this opening its shape: it prepares e5, and every plan in the line follows from that. Play Nh3 and you can still get e4 in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line.",
+      "source": "plan",
+      "plan": {
+        "afterMistake": [
+          "d4",
+          "c3",
+          "Nxc3",
+          "e4",
+          "Be2",
+          "O-O"
+        ],
+        "inLine": [
+          "Nf3",
+          "Be2",
+          "O-O",
+          "e5"
+        ]
+      },
       "seen": 1
     }
   ]

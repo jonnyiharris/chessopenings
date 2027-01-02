@@ -28,7 +28,10 @@ const OUT_FILE = path.join(ROOT, 'data', 'mistake-explanations.json');
 const ENGINE_JS = path.join(ROOT, 'public', 'engine', 'stockfish-19-lite-single.js');
 const ENGINE_WASM = path.join(ROOT, 'public', 'engine', 'stockfish-19-lite-single.wasm');
 
-const DEPTH = Number(process.env.ENRICH_DEPTH ?? 12);
+const DEPTH = Number(process.env.ENRICH_DEPTH ?? 14);
+
+/** Squares whose occupation counts as a central pawn break in a plan. */
+const CENTRE_SQUARES = new Set(['d4', 'e4', 'c4', 'd5', 'e5', 'c5']);
 
 function parseArgs(argv) {
   const args = { file: null, llm: false, dryRun: false, limit: Infinity };
@@ -87,21 +90,54 @@ function createEngineProcess(enginePath) {
       tick();
     });
 
-  return { child, send, waitFor, lines };
+  /**
+   * Run one search and collect everything it printed.
+   *
+   * `startedAt` must be captured *before* the position/go commands are sent, and
+   * the bestmove must be looked for at or after it. Scanning the whole buffer
+   * returns the previous search's bestmove, which silently pairs one position's
+   * score and variation with another position.
+   */
+  async function search(fen, depth) {
+    const startedAt = lines.length;
+    send(`position fen ${fen}`);
+    send(`go depth ${depth}`);
+    const { index } = await waitFor((line) => line.startsWith('bestmove'), 60000, startedAt);
+    // Barrier: everything the search printed is already in `lines` before
+    // bestmove, so no settling delay is needed — but blocking the next position
+    // until the engine is idle is what stops one search's info lines being read
+    // as another's. `isready`/`readyok` after bestmove guarantees that.
+    send('isready');
+    await waitFor((line) => line === 'readyok', 10000, index);
+    return { printed: lines.slice(startedAt, index), bestLine: lines[index] };
+  }
+
+  return { child, send, waitFor, search, lines };
 }
 
-/** Evaluate a position; returns centipawns from White's point of view. */
+/**
+ * Evaluate a position; returns the score plus the principal variation, which is
+ * what the plan reading needs. `pv` is a list of UCI moves from this position.
+ */
 async function evaluate(engine, fen) {
-  const startedAt = engine.lines.length;
-  engine.send(`position fen ${fen}`);
-  engine.send(`go depth ${DEPTH}`);
-  const { index } = await engine.waitFor((line) => line.startsWith('bestmove'), 60000, startedAt);
+  const { printed, bestLine } = await engine.search(fen, DEPTH);
 
-  const produced = engine.lines.slice(startedAt, index);
-  const scoreLine = [...produced].reverse().find((line) => /score (cp|mate)/.test(line)) ?? '';
+  // Take the deepest completed iteration, not the last or the longest line:
+  // Stockfish prints one info line per iteration, and "longest pv" can pick a
+  // stale variation whose move colour order no longer matches the position.
+  const infos = printed
+    .filter((line) => /score (cp|mate)/.test(line) && /\bpv\b/.test(line))
+    .map((line) => ({
+      line,
+      depth: Number(/ depth (\d+)/.exec(line)?.[1] ?? 0),
+      pv: (/ pv (.+)$/.exec(line)?.[1] ?? '').split(' ').filter(Boolean),
+    }));
+  infos.sort((a, b) => b.depth - a.depth);
+  const scoreLine = infos[0]?.line ?? '';
+  const pv = infos[0]?.pv ?? [];
   const mate = /score mate (-?\d+)/.exec(scoreLine);
   const cp = /score cp (-?\d+)/.exec(scoreLine);
-  const bestMove = /^bestmove\s+(\S+)/.exec(engine.lines[index])?.[1] ?? null;
+  const bestMove = /^bestmove\s+(\S+)/.exec(bestLine)?.[1] ?? null;
 
   const sideToMove = fen.split(' ')[1];
   const sign = sideToMove === 'b' ? -1 : 1;
@@ -109,47 +145,132 @@ async function evaluate(engine, fen) {
     const moves = Number(mate[1]);
     // Mate scores stay ordered, and are clearly decisive.
     const magnitude = 10000 - Math.min(Math.abs(moves), 50) * 10;
-    return { cp: (moves > 0 ? magnitude : -magnitude) * sign, mateToMove: moves * sign, bestMove };
+    return { cp: (moves > 0 ? magnitude : -magnitude) * sign, mateToMove: moves * sign, bestMove, pv };
   }
-  return { cp: cp ? Number(cp[1]) * sign : 0, mateToMove: null, bestMove };
-}
-
-function formatPawns(cp) {
-  const pawns = cp / 100;
-  if (Math.abs(pawns) < 0.05) return 'level';
-  return `${pawns > 0 ? '+' : '−'}${Math.abs(pawns).toFixed(2)}`;
-}
-
-function verdictFor(lossPawns) {
-  if (lossPawns >= 2.0) return 'This loses real material or walks into a forced concession';
-  if (lossPawns >= 0.9) return 'This is a genuine mistake, not just a different plan';
-  if (lossPawns >= 0.3) return 'This is an inaccuracy — playable, but it concedes ground';
-  return 'Strictly speaking this is not a mistake';
+  return { cp: cp ? Number(cp[1]) * sign : 0, mateToMove: null, bestMove, pv };
 }
 
 /**
- * Build the note from engine facts only: no invented positional claims.
+ * Structural reading of a principal variation: what the plan actually does,
+ * rather than what number it produces.
+ *
+ * The variation starts from `fen`, so the first move belongs to whoever is to
+ * move there — which is usually the opponent of the learner, since they have
+ * just moved. Plies are filtered by the colour that owns them.
  */
-function composeExplanation({ attemptSan, expectedSan, lossPawns, bestCp, attemptCp, replySan }) {
-  const opening = verdictFor(lossPawns);
-  const tail =
-    lossPawns < 0.3
-      ? ` — the line still wants ${expectedSan}, so this is about learning the repertoire rather than avoiding a bad move.`
-      : '.';
-  const reply = replySan ? ` The best reply is ${replySan}.` : '';
-  return (
-    `${attemptSan} gives up about ${lossPawns.toFixed(1)} pawns compared with ${expectedSan}: ` +
-    `the position is ${formatPawns(bestCp)} before the move and ${formatPawns(attemptCp)} after it. ` +
-    `${opening}${tail}${reply}`
-  ).replace(/\s+\./g, '.');
+function readPlan(fen, ucis, ownColour) {
+  const { played } = replay(fen, ucis.slice(0, 12));
+  // Filter on the colour chess.js reports for each move rather than on the
+  // index: if replay stops early or skips a move, index parity would silently
+  // attribute the opponent's moves to the learner (it reported Black's ...Nxc3
+  // as a White move). The move's own colour cannot drift.
+  const ownPlies = played.filter((move) => move.colour === ownColour);
+  const centralPushes = ownPlies.filter((move) => move.piece === 'p' && CENTRE_SQUARES.has(move.to));
+  return {
+    own: ownPlies,
+    firstCentralPush: centralPushes[0] ?? null,
+    developingMoves: ownPlies.filter((move) => move.piece === 'n' || move.piece === 'b'),
+    castled: ownPlies.some((move) => move.isCastle),
+  };
 }
 
-/** Optional: hand the engine facts to a local model so they read like prose. */
+/** Replay UCI moves from a FEN, keeping the facts a note may cite. */
+function replay(fen, ucis) {
+  const chess = new Chess(fen);
+  const played = [];
+  for (const uci of ucis) {
+    try {
+      const move = chess.move({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        ...(uci[4] ? { promotion: uci[4] } : {}),
+      });
+      if (!move) break;
+      played.push({
+        san: move.san,
+        piece: move.piece,
+        colour: move.color,
+        from: move.from,
+        to: move.to,
+        isCastle: /^O-O/.test(move.san),
+      });
+    } catch {
+      break;
+    }
+  }
+  return { played, chess };
+}
+
+/**
+ * Build the note from measured facts about the two plans.
+ *
+ * Deliberately plan-shaped, not score-shaped: the engine's score at this depth
+ * often prefers the very sideline it is meant to condemn, so quoting it teaches
+ * nothing and can even mislead. What is reliable is what the continuation does.
+ */
+function composeExplanation({ attemptSan, expectedSan, attemptPlan, linePlan, tryMove, moveNumber }) {
+  const sentences = [];
+
+  // 1. The repertoire move's point, named by the plan it unlocks.
+  const lineCentral = linePlan.firstCentralPush;
+  if (lineCentral) {
+    sentences.push(
+      `${expectedSan} is what gives this opening its shape: it prepares ${lineCentral.san}, and every plan in the line follows from that.`,
+    );
+  }
+
+  // 2. What the learner ends up doing instead — described as a plan, not a list.
+  const attemptSequence = attemptPlan.own.slice(0, 4).map((move) => move.san);
+  const attemptCentral = attemptPlan.firstCentralPush;
+  const stillReachesLineMove = attemptSequence.includes(expectedSan);
+
+  if (stillReachesLineMove) {
+    sentences.push(
+      `Play ${attemptSan} and you can still get ${expectedSan} in, but it has to come later and after the opponent has already chosen their setup, so you are reacting rather than following the line.`,
+    );
+  } else if (attemptCentral && lineCentral && attemptCentral.san !== lineCentral.san) {
+    sentences.push(
+      `Play ${attemptSan} and you steer the game towards ${attemptCentral.san} as your break instead, which is a different opening from the one you were practising.`,
+    );
+  } else if (attemptCentral) {
+    sentences.push(
+      `Play ${attemptSan} and you can still reach ${attemptCentral.san}, but it arrives later and after the opponent has had a free say in the centre.`,
+    );
+  } else if (attemptSequence.length) {
+    sentences.push(
+      `Play ${attemptSan} and no central pawn break appears at all in the plan that follows — ${attemptSequence.join(', ')} is all the centre you get, which is the real cost of the move rather than any evaluation number.`,
+    );
+  }
+
+  // 3. Wasted tempo: the sharpest concrete point when the engine wants it back.
+  if (tryMove && tryMove.san === expectedSan) {
+    sentences.push(
+      `The engine plays ${expectedSan} almost at once regardless, so ${attemptSan} has simply given the opponent a free move.`,
+    );
+  }
+
+  // 4. Development, only when the gap is stark enough to describe.
+  if (attemptPlan.developingMoves.length === 0 && linePlan.developingMoves.length > 1) {
+    sentences.push(
+      `Nothing gets developed in the continuation either, whereas the line reaches ${linePlan.developingMoves
+        .slice(0, 3)
+        .map((move) => move.san)
+        .join(', ')}.`,
+    );
+  }
+
+  if (linePlan.castled && !attemptPlan.castled) {
+    sentences.push(`The line's version gets the king castled within the same span; this one never gets that far.`);
+  }
+
+  return sentences.join(' ');
+}
+
+/** Optional: hand the plan facts to a local model so they read like prose. */
 async function rewriteWithLlm(facts, attemptSan, expectedSan) {
   const baseUrl = process.env.LLM_BASE_URL ?? 'http://127.0.0.1:11434/v1';
   const model = process.env.LLM_MODEL ?? 'llama3.2:3b';
-  const prompt =
-    `Facts: ${facts}\nThe move played was ${attemptSan}; the repertoire move is ${expectedSan}.`;
+  const prompt = `Facts: ${facts}\nThe move played was ${attemptSan}; the repertoire move is ${expectedSan}.`;
 
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: 'POST',
@@ -164,14 +285,14 @@ async function rewriteWithLlm(facts, attemptSan, expectedSan) {
           role: 'system',
           content:
             'You write terse chess study notes for a club player. Reply with the note text only: ' +
-            'at most two sentences, no preamble, no meta-commentary, no quotation marks. ' +
-            'Keep every number and move name exactly as given. Never invent a chess claim ' +
-            'that is not in the facts.',
+            'at most three sentences, no preamble, no meta-commentary, no quotation marks. ' +
+            'Use only the facts given — never introduce an evaluation number, a variation, or a ' +
+            'positional claim that is not already in them. Keep every move name exactly as written.',
         },
         { role: 'user', content: prompt },
       ],
       temperature: 0.2,
-      max_tokens: 120,
+      max_tokens: 180,
     }),
     signal: AbortSignal.timeout(Number(process.env.LLM_TIMEOUT_MS ?? 240000)),
   });
@@ -181,10 +302,14 @@ async function rewriteWithLlm(facts, attemptSan, expectedSan) {
   if (!raw) throw new Error('LLM returned no content');
 
   const text = cleanLlmOutput(raw);
-  // Grounding guard: a rewrite that loses the numbers or rambles is worse than
-  // the engine's own wording, so reject it and let the caller keep the facts.
-  if (text.length < 20 || text.length > 400) throw new Error('LLM output length out of range');
-  if (!/pawn/.test(text)) throw new Error('LLM dropped the pawn comparison');
+  // Grounding guards: a rewrite that drops a move name or invents a score is
+  // worse than the generated note, so reject it and keep the facts.
+  if (text.length < 40 || text.length > 500) throw new Error('LLM output length out of range');
+  if (!text.includes(expectedSan)) throw new Error('LLM dropped the repertoire move');
+  if (!text.includes(attemptSan)) throw new Error('LLM dropped the played move');
+  if (/[+\u2212]\d+\.\d\d|centipawn|pawns? (up|down|behind)/.test(text)) {
+    throw new Error('LLM reintroduced score-based language');
+  }
   return text;
 }
 
@@ -336,32 +461,35 @@ async function main() {
       continue;
     }
 
-    // Best available evaluation here, versus the evaluation after their move.
-    const best = await evaluate(engine, mistake.fenBefore);
+    // Read both plans from the engine's continuations rather than comparing
+    // scores: the numbers at this depth are noise and often favour the mistake.
     const after = await evaluate(engine, attempt.fenAfter);
-    const learnerIsWhite = mistake.fenBefore.split(' ')[1] === 'w';
-    const sign = learnerIsWhite ? 1 : -1;
-    const lossPawns = Math.max(0, ((best.cp - after.cp) * sign) / 100);
-    // The engine speaks UCI; show the reply as SAN like the rest of the app.
+    const inLine = await evaluate(engine, move.fenAfter);
+    // readPlan picks out the moves belonging to `ownColour` from the variation,
+    // skipping the opponent's replies. That is the learner.
+    const learnerColour = mistake.fenBefore.split(' ')[1];
+    const attemptPlan = readPlan(attempt.fenAfter, after.pv, learnerColour);
+    const linePlan = readPlan(move.fenAfter, inLine.pv, learnerColour);
+    // Would the engine play the repertoire move back immediately?
     const replySan = after.bestMove ? legalSan(attempt.fenAfter, after.bestMove).san : null;
 
     const facts = composeExplanation({
       attemptSan: attempt.san,
       expectedSan: mistake.expectedSan || move.san,
-      lossPawns,
-      bestCp: best.cp,
-      attemptCp: after.cp,
-      replySan,
+      attemptPlan,
+      linePlan,
+      tryMove: replySan ? { san: replySan } : null,
+      moveNumber: Math.ceil(mistake.ply / 2),
     });
 
     let explanation = facts;
-    let source = 'engine';
+    let source = 'plan';
     if (args.llm) {
       try {
         explanation = await rewriteWithLlm(facts, attempt.san, mistake.expectedSan || move.san);
-        source = 'engine+llm';
+        source = 'plan+llm';
       } catch (error) {
-        console.warn(`  LLM rewrite failed (${error.message}); keeping engine facts.`);
+        console.warn(`  LLM rewrite failed (${error.message}); keeping the generated note.`);
       }
     }
 
@@ -372,10 +500,14 @@ async function main() {
       san: attempt.san,
       explanation,
       source,
-      lossPawns: Number(lossPawns.toFixed(2)),
+      // The two plans, kept for inspection: they are what the note is built from.
+      plan: {
+        afterMistake: attemptPlan.own.map((m) => m.san),
+        inLine: linePlan.own.map((m) => m.san),
+      },
       seen: mistake.count ?? 1,
     });
-    console.log(`+ ${mistake.lineName} ply ${mistake.ply}: ${attempt.san} (−${lossPawns.toFixed(1)} pawns)`);
+    console.log(`+ ${mistake.lineName} ply ${mistake.ply}: ${attempt.san} (plan-based note)`);
   }
 
   engine.child.kill();
